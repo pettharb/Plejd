@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#48C5D6">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Plejd"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plejd-oversikt</title>
+<meta name="claude:search" content="Oversikt over et Plejd-lysanlegg: enheter, brytere, scenarier og automatikk, ordnet etter rom. Slå opp en enhet og se hva den styrer, hva som styrer den, hvilke scenarier den er med i og hvilke tidsfunksjoner som gjelder. Legg til, bytt ut og rediger enheter, koblinger og scenarier, og eksporter eller importer alt som Excel. Lys, mobilvennlig verktøy, ligner en kursfortegnelse for et smarthus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig, praktisk verktøy for den som eier anlegget.
+   IDEA: kursfortegnelsen i sikringsskapet – rom for rom, hver linje en kobling.
+   PICTURE: selve lista/oppslaget er bildet; modellkoder som små merkelapper.
+   COLOUR+TYPE: hvitt, blekk, Plejd-blå (#48C5D6) som temafarge; Space Grotesk + Inter.
+   LAYOUT: toppfelt med søk, faner (nederst på mobil), detaljpanel til høyre / fullskjerm på mobil. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1416);--bg2:light-dark(#f3f6f6,#172024);--line:light-dark(#dde4e5,#28343a);--ink:light-dark(#152024,#e6eeef);--mut:light-dark(#5b6b70,#93a5aa);--plejd:#48C5D6;--plejdink:#0a2a33;--acc:light-dark(#137887,#48C5D6);--accbg:light-dark(#e3f6f9,#10323a);--warn:light-dark(#a34a12,#f0a46c);--warnbg:light-dark(#fdeee2,#3a2416)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--bg2);border:1px solid var(--line);color:var(--mut);white-space:nowrap;vertical-align:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) max(4vw,14px) 10px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1240px;margin:auto}
+.top h1{font-size:22px;flex:none}
+.top h1 small{font:500 13px Inter,sans-serif;color:var(--mut);margin-left:6px}
+#q{flex:1 1 220px;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg2);font-size:16px}
+nav.tabs{display:flex;gap:4px}
+nav.tabs a{padding:9px 12px;border-radius:9px;text-decoration:none;color:var(--mut);font-weight:600;font-size:15px;white-space:nowrap}
+nav.tabs a[aria-current]{background:var(--accbg);color:var(--acc)}
+#status{font-size:12px;color:var(--mut);flex:none}
+main{max-width:1240px;margin:auto;padding:16px max(4vw,14px) 110px}
+@media(max-width:760px){
+ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ nav.tabs a{padding:10px 6px;font-size:13px;flex:1;text-align:center}
+ .top h1{font-size:19px}
+}
+
+/* Plejd-blått toppfelt */
+header{background:var(--plejd);border-bottom:0;color:#fff}
+.top h1 small{color:#fff;opacity:.85}
+#status{color:#fff;opacity:.9}
+#q{background:#fff;border-color:transparent;color:#152024}
+#q::placeholder{color:#5b6b70}
+@media(min-width:761px){
+ nav.tabs a{color:#fff;opacity:.9}
+ nav.tabs a[aria-current]{background:rgba(255,255,255,.25);color:#fff;opacity:1}
+}
+@media(max-width:760px){nav.tabs a[aria-current]{background:var(--accbg);color:var(--acc)}}
+</style>
+<header>
+ <div class="top">
+  <h1>Plejd<small id="hjem"></small></h1>
+  <input id="q" type="search" placeholder="Søk etter enhet, scenario, modell …" aria-label="Søk">
+  <nav class="tabs" id="tabs">
+   <a href="#enheter">Enheter</a><a href="#scenarier">Scenarier</a><a href="#brytere">Brytere</a><a href="#automatikk">Automatikk</a><a href="#mer">Mer</a>
+  </nav>
+  <span id="status">Kobler til …</span>
+ </div>
+</header>
+
+<style>
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font-size:14px;min-height:38px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 14px;font-weight:600;min-height:42px}
+.btn.pri{background:var(--plejd);border-color:var(--plejd);color:#fff}
+.btn.dan{color:var(--warn)}
+.room{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--mut);letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.room::after{content:"";flex:1;border-top:1px solid var(--line)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px}
+.row{display:block;text-align:left;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 13px}
+.row:hover{border-color:var(--acc)}
+.row b{font-weight:600}
+.row .sub{font-size:13px;color:var(--mut);margin-top:3px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
+.empty{padding:40px 16px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
+.note{font-size:13px;color:var(--mut)}
+table.mx{border-collapse:collapse;font-size:13px}
+.mx th,.mx td{border:1px solid var(--line);padding:5px 7px;text-align:center;white-space:nowrap}
+.mx th{background:var(--bg2);font-weight:600;vertical-align:bottom;white-space:normal;min-width:84px}
+.mx td.on{background:var(--accbg)}.mx td.off{color:var(--mut)}
+.mx .l{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1;white-space:normal;min-width:170px}
+.scroll{overflow:auto;max-height:75vh;border:1px solid var(--line);border-radius:10px}
+.k{display:grid;grid-template-columns:7.5em 6.5em 1fr;gap:4px 10px;font-size:14px;padding:4px 0;border-top:1px solid var(--line)}
+.k:first-of-type{border-top:0}
+.k span:last-child{font-weight:500}
+@media(max-width:600px){.k{grid-template-columns:5.5em 5.5em 1fr;font-size:13px}}
+</style>
+<main id="view"><p class="note">Laster …</p></main>
+
+<style>
+#panel{position:fixed;inset:0;z-index:20;display:none}
+#panel.open{display:block}
+#panel .shade{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+#panel .sheet{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 20px calc(30px + env(safe-area-inset-bottom));box-shadow:-10px 0 30px rgba(0,0,0,.15)}
+.sheet h2{font-size:26px;margin:6px 0 4px}
+.sheet h3{font-size:15px;margin:22px 0 6px;color:var(--acc)}
+.sheet .x{float:right;border:0;background:var(--bg2);border-radius:9px;width:42px;height:42px;font-size:20px}
+.sheet ul{list-style:none;margin:0;padding:0}
+.sheet li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.sheet li:first-child{border-top:0}
+.doks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.doklnk{display:inline-block;padding:6px 11px;border-radius:8px;background:var(--accbg);color:var(--acc);font-size:14px;font-weight:600;text-decoration:none}.doklnk:hover{text-decoration:underline}
+.mkort{display:flex;align-items:center;gap:12px}.mkort>span:nth-child(2){flex:1}.mkort .sub{display:block}.mkort img,.mkort .ph{width:52px;height:52px;flex:none;border-radius:8px;object-fit:contain;background:#fff;border:1px solid var(--line)}.mkort .ph{display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut);background:var(--bg2)}
+.mbilde{display:block;width:100%;max-height:300px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:14px}.mbilde.tomt{display:grid;place-items:center;height:140px;color:var(--mut);background:var(--bg2)}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kpi div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.kpi b{display:block;font:700 clamp(24px,5vw,34px)/1.1 "Space Grotesk",Inter,sans-serif}.kpi small{font-size:15px;color:var(--mut);font-weight:500}.kpi span{font-size:13px;color:var(--mut)}
+.kap{height:12px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden;margin:12px 0 6px}.kap i{display:block;height:100%;background:var(--plejd)}
+.kdet{border:1px solid var(--line);border-radius:12px;padding:4px 14px 12px}.kdet summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center}.kdet .scroll{max-height:none}
+.ktab{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}.ktab th,.ktab td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.ktab th:first-child,.ktab td:first-child,.ktab th:last-child,.ktab td:last-child{text-align:left}.ktab th{font-size:13px;color:var(--mut);font-weight:600}.ktab .sum td{font-weight:700;border-bottom:0}
+.lnk{border:0;background:none;padding:0;color:var(--acc);font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.lvl{float:right;font-weight:600;white-space:nowrap;margin-left:10px}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:9px;padding:8px 11px;font-size:14px;margin:8px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+form label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 4px}
+form input:not([type=checkbox]),form select,form textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--bg);font-size:16px}
+form textarea{min-height:70px}
+.pick{border:1px solid var(--line);border-radius:10px;max-height:46vh;overflow:auto;padding:4px 10px}
+.pick .g{font-size:12px;font-weight:600;color:var(--mut);margin:10px 0 2px}
+.pick .it{display:flex;align-items:center;gap:10px;min-height:40px}
+.pick .it input[type=checkbox]{width:20px;height:20px;flex:none}
+.pick .it span{flex:1}
+.pick .it input.lv{width:110px;min-height:36px;padding:5px 8px;flex:none}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;display:none;max-width:90vw}
+</style>
+<div id="panel" aria-hidden="true"><div class="shade" data-close></div><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div id="toast" role="status"></div>
+<input type="file" id="fil" accept=".xlsx" hidden><input type="file" id="bildefil" accept="image/*" hidden>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const COLS = ["enheter", "koblinger", "scenarier", "automatikk", "meta", "modeller"];
+const D = {enheter:{}, koblinger:{}, scenarier:{}, automatikk:{}, meta:{}, modeller:{}};
+const ROMREKKE = ["Arbeidslys ute","Utendørs","VF","Kjellerstue","Stue","Kjøkken","Furtebua","Soverom","Teknisk rom","Matbod","Erik soverom","Vaskerom","Balkong"];
+const TRYKK = ["Opp/ned","Opp","Ned","2× opp","2× ned","Trykk","2×","Klikk og drei","Bryter på/av","Bevegelse"];
+const KNAPPER = ["Venstre","Høyre","Knapp","Dreieknapp","Inngang 1","Inngang 2","Vri-inngang","Skjermknapp","Inngang","Sensor"];
+const FARGER = {"Grønn":"#2e9d57","Rød":"#d0453a","Blå":"#2f6fd6","Lilla":"#8a4fd1","Gul":"#d8a61b","Grå":"#8a959a"};
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const newId = p => p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+let mode = "venter", db = null, downloads = null, q = "", romFilter = "", visMatrise = false;
+const toast = (t, ms = 3500) => { const e = $("#toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", ms); };
+
+/* ---------- lagring: Claude-database eller nettleseren ---------- */
+const LKEY = "plejd-oversikt-v1";
+function lagreLokalt(){ try{ localStorage.setItem(LKEY, JSON.stringify(D)); }catch(e){ toast("Kunne ikke lagre i nettleseren"); } }
+async function settDok(col, id, data){
+  D[col][id] = data; planlegg();
+  if(mode === "db") await db.collection(col).doc(id).set(data); else lagreLokalt();
+}
+async function slettDok(col, id){
+  delete D[col][id]; planlegg();
+  if(mode === "db") await db.collection(col).doc(id).delete(); else lagreLokalt();
+}
+function startLokalt(){
+  mode = "lokal";
+  try{ const s = JSON.parse(localStorage.getItem(LKEY) || "null"); if(s) for(const c of COLS) D[c] = s[c] || {}; }catch(e){}
+  $("#status").textContent = "Lagres i denne nettleseren";
+  /* Installerbar app (GitHub Pages o.l.): virker også uten nett */
+  try{ if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {}); }catch(e){}
+  planlegg();
+}
+async function start(){
+  for(let i = 0; i < 15 && !(window.claude && window.claude.use); i++) await new Promise(r => setTimeout(r, 100));
+  if(!window.claude || !window.claude.use){ startLokalt(); return; }
+  db = await window.claude.use("db");
+  window.claude.use("downloads").then(d => downloads = d);
+  if(!db){ startLokalt(); return; }
+  mode = "db";
+  let svart = 0;
+  const timer = setTimeout(() => { $("#status").textContent = "Får ikke kontakt med databasen ennå"; }, 10000);
+  for(const c of COLS){
+    db.collection(c).onSnapshot(snap => {
+      const o = {}; for(const d of snap.docs) o[d.id] = d.data(); D[c] = o;
+      if(!snap.metadata.fromCache && ++svart >= COLS.length){ clearTimeout(timer); $("#status").textContent = "Lagret i Claude"; }
+      planlegg();
+    }, e => { clearTimeout(timer); $("#status").textContent = "Databasefeil: " + e.code; });
+  }
+}
+
+/* ---------- avledede data ---------- */
+const romAv = e => e?.rom || "Uten rom";
+function romListe(){
+  const s = new Set(Object.values(D.enheter).map(romAv));
+  return [...ROMREKKE.filter(r => s.has(r)), ...[...s].filter(r => !ROMREKKE.includes(r)).sort()];
+}
+const enhetSort = (a, b) => (romListe().indexOf(romAv(a[1])) - romListe().indexOf(romAv(b[1]))) || String(a[1].navn).localeCompare(b[1].navn, "no");
+const enheter = () => Object.entries(D.enheter).sort(enhetSort);
+const scenarier = () => Object.entries(D.scenarier).sort((a, b) => (a[1].rekkefolge ?? 999) - (b[1].rekkefolge ?? 999) || String(a[1].navn).localeCompare(b[1].navn, "no"));
+const eNavn = id => D.enheter[id] ? D.enheter[id].navn : "(slettet enhet)";
+const eFull = id => { const e = D.enheter[id]; return e ? `${e.navn} (${e.modell || "?"}, ${romAv(e)})` : "(slettet enhet)"; };
+const sNavn = id => D.scenarier[id] ? D.scenarier[id].navn : "(slettet scenario)";
+const malListe = k => Array.isArray(k.mal) ? k.mal : (k.mal ? [k.mal] : []);
+function kTekst(k){ return [k.knapp, k.trykk].filter(Boolean).join(" · "); }
+function startesAv(sid){
+  const r = Object.entries(D.koblinger).filter(([, k]) => k.type === "scenario" && malListe(k).includes(sid))
+    .map(([, k]) => ({id: k.fra, txt: `${eNavn(k.fra)} (${D.enheter[k.fra]?.modell || "?"}) – ${kTekst(k)}${k.merknad ? " (" + k.merknad + ")" : ""}`, merk: k.merknad}));
+  return r;
+}
+function utlosTekst(s){ return s?.utlosesAv ? [s.utlosesAv] : []; }
+const isUtgang = e => e && (e.kategori === "utgang");
+/* modeller og dokumenter */
+const DOKS = [["produktside", "Produktside"], ["datablad", "Datablad"], ["bruksanvisning", "Bruksanvisning"], ["samsvar", "Samsvarserklæring"]];
+const modellKode = m => { const t = String(m || "").trim().toUpperCase().match(/^[A-Z]{2,4}-\d{2}(?:-[A-Z0-9]+)*/); return t ? t[0] : String(m || "").trim().toUpperCase(); };
+function modellFor(m){ let k = modellKode(m); while(k){ if(D.modeller[k]) return [k, D.modeller[k]]; const i = k.lastIndexOf("-"); if(i < 4) break; k = k.slice(0, i); } return [modellKode(m), null]; }
+/* Produktbilder fra plejd.com (320 px), brukt når du ikke har lastet opp et eget bilde. */
+const STDBILDER = {"DIM-01-2P":"data:image/webp;base64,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","DIM-02":"data:image/webp;base64,UklGRuoNAABXRUJQVlA4WAoAAAAgAAAAPwEAPwEASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg/AsAADBIAJ0BKkABQAE+kUigTCWkIyIh1GjwsBIJZW7hdVEIGzrW3qeWe7Zj2vrfG+Mf+pvYA/UT9XOtJ5kfPb9Nv+h9Qr/mdSlvK37cYU52idFaKOvR3n7Ym78gA7ySaV+GYAHJTmmc731x7BHSt9Hz9uw/Xuw024aWnuw024aWnuw024aWnuw024aWnuw024aWnuw024aWnuw024aWnuw024aWnokVljw4FX0UoYRMea6sNHUj6v2uo/1daptViR3B0IJRCRFaVDycndDP5aR5iPy5e4tcGna1PB38AGzAX9UicH3mUs8jg8il4BdfK4FaLWc8i2kF8NHUnIt/AweL+xOdVp+JRgkufb96G8JcOOuipLDLcuTFnlgak5O5y5Vn70c0CYycnA+qa3U8vYENluhjbRVrwK0aWxdP7OmrT3wzJ/wLpjzYCTbcM+kmfcI1dOUcHlgX9FakGL8SU+U06k7CPeeE3F5mNyZlCbiRA1/mPHBcM42P4XK5qzIJX7867aDXgB3kUrA8pBtqvMOrsvVL6Ztzm+aqMdP6vUHjE7L7kYlbW0Y0tcbvPxooEVL4YG8nJ3Ohx7K/qEWYyux5NHOZUAqRKwGjGbRDJbKXtgNwJAnelYzrjH9/2jFbVkwIct8K6sNDLlxdVitO6uy8QxJLcPVKExWFWZvAqiTnHOJZzbcNLT3X7dD4r5Zrqsl3jBiRR6MDNNjI024aWnuw09JycndDTbhpae7DTbhpae7DTbhpae7DTbhpae7DTbhpae7DTbhpae7DTIAA/v+IiAAAAAAAAB7yWYsmhlPRZ0k823iuxEUPKlqBXLOilyJPyS3iKb1WcBlvx//wTbdKpBxFOBHxNOThTLNEv3ER7t42Q6gJigQ0NdKIRK8o2eChRHlOKjBFJUdrePaIMWtOaVU2q+KDZoGnjgDdiL57eCjtBUU5K7jb/zw9TWDVX6bI4VifwTLjDyV1eipR0MHxNyisPHpawmJoGcwJ5ZioRLZB7yhG0jQp0bk1TDPHuFIGhMVMnbObW19kpT2MFuASeSoEj+YQuuRQb8uIiZ+HyX4S45mbvtnh8Oq7/wUpwWf+prGShQFTRo9WPmCMWgPnhbOji0uWmMVGThz6cz2fd+dBw2qQQh58v5frFGKH+AQ/lLgElRXc2+Wl6KGEXcb9cHNjAq+gaAdFwmNyUCjYENTiOFPRNNlNvsefxLdVJ2IQt0LIuRbWYGRNAtXI7KEIFZV8qDCOjvtbn8nPrJcegONaQI4pS/LpPBqPLig0TsZnrsaCrf586x4CR71b+7W+6fbC4ci5lIaN2h5tPCq8Doq5eAC5+lgzvTuQbR5imAV+S7lRXktrppzv6tZbSH+Ih0U3LxG0iYJPxt1zpuooCvxMZkhKM+Ogrs1Ymz4AycQI8e/4W+l/rqNSLGeeur4T0wDEekncNjY36wmMVApPlNPfENcQ9LH0k0fPoZAzisdcKfdXlvperpNN3YZAPe6RoFNVtDjLrztUwa6ElMont7yFdlz0K8FBQEVcLjfvk7mW+sNFNlsaoVL87FHCeRKFyUq8Y5zL9Ga4qJ45I372RKM6woIHvoe2cCYoMu0kQJlEEC9czSQMDWQQ0f13YfpL486UDaAVcvJ7QXcz0t6rxwh5RL0MQWBNnLz3DhHItEg4hJiIg+Xc+jSK1wisffZC7VPLwBILWVEGF2/dycX682YOhuqfPAV80vAwv5k/BZPFGXBJMAv+rJ5K5PkeCKRdj0GCvqBckUudIYgVd2y+mYWUsEaEihkvDso73PS8Sfjh6ki/G+l6TA/TfCiE/BlSQb3V0vM9y0ajjUNKNG92poa11/J4i73KVB4SdNeg8nUMXUnp2Ig0vKZrwFVh2mrWFcQvYZRWh0F3wMVMPbPcXfymI1pzdBM6n4GzZO5M+Dz76+pfhWm+aX8I5eGr5aUZoyTvQQATOQzxAk/j8cKMMQAami/zn5SkGdId3jSD4fnyE6I0NXGwnET7nkoZ0R9GqMt1wc2gfDHigfhHogfg7JJc7Nbn03VjBH/tdYv63kdBwg/SNWO2Ir3x6ZaG6pfblBFfm79k27CWCHlJxqXzUb3gkZ2qqptL5F1O9twBdQGmXUu0ozE4Ap0Jd1l43G+jKkGz0gN3fG4uEjBhuVynsXUoBmszVs1/RyOHy8w+47M8mnW2wODWV6p3QyuQ4kmUf6mlM4KexQZhFl/vHik8b/mqQfNlj5Xiho0DX/0GB+i7tPpfT+jyo/EqaH1yxRA5lu6G0my13J8Vkb/Y9izaLFzfDryt8D2AdYKYlxIPF3KBQpK6wMpN36YimZSGY2P3B84FRtTIwkp224kp8QSgyKHg2gkcx9bHJPDyacUwU08xCrQLdWCNj44sgzgxQf36qieypOFip/20NrJr8AT3qlQPv+NLSZOhtSq6JqHvd/q9qapX5KVwtLiPGdv/4vSBfZmo/u5gwId2OR3pGaA8PgnZuek7L13TFi/VFGtKMm02hvI7ylh3ir3KNiqMTAFrNzl/mwxwHT7ju+lC4WHOpLGlw3mUgTkYxuanBgfYhIXaKE/1nb2jhOZBKORxKj9exdp//FFewgW48oR02ACwhuUsEGJWUu1NYMgx8Ktv8RA6BxHqHSANYcD9LtLSL0ZUR5hmzsknCTWeMxyrm5U244z8tuSyNScKe+nHYQMQj86rC+wv8Kz1QR6+Sx4iMgQTDebqD924wGzK8yMbyx5mfGQjGToerNx9aqrnWaZbmfWZh9vQwzGDUT9luigPkLMhjdJU45gbHCaG0nUH4udSHPI2bQKGG8nM31gyPIwl5UYrf9CEjgqVtdcBoJFqBPUx7CA/gTXpBfzf8LBA9PD/YExMLX6OL0ZRrXB6OehXl6T7tvMgHPAcAzqOkELf1vZiLMHijr2a0pBg1AY/cZuRqRTkLAoKAi7dViBYa4RXrs/H7fkJt1DnyIze788Azi+PVp01czGqUJvIIXNG4o4ett7fIJLWZ+QPU44fVrNx8wjjCM96pFAcvHucAeYP7D2K+aTldTWzoM3E4eOQwpRFnrMsBvD/Lr57nPin91TRYjrp837Hwiq4h5RAT2mNTsyNyci9RemJW4OHSUz6wURAADKoamCWyo6crd2+vBh+gqkFZMm2qwkBBy0Z3L1ng+4+O85HYdYE3o1nUVQlmzO6l20x7904/c+vv2t9vAeB9vhNotxnHfl/ICMdIh65YuweHvCuHU6w9aN8cIN2lRcQ5m1WUQWheKQE7kzPF63Q6ubhqlg2o4/sG4EL+E+008ymLX3eqez3b3uADqCEUdOiw5PV5pq1T8UDggc0Tca49k4zqXz5pwaUn1Gkd66WW0fJKKCy7EnTwRLAQGS1Jt7sZ1FC4fRVjk0AjM8M90O5JNj9p6N6bqvSVTi+iRbHwfTeI9inV6rqXBOvkdn3xFvf6UOLGOg1Ot44TucBp4RBY6dzAcVMka9FVIoNe8Nix5TEqK4eVTeUm+m6S4voAeOZuLuXt6RxD+R9YJhDoWPYvmh5x+a5jnMQteX+YBXMnjoNJZnRmVTToZTDkMsyZTOSZEf1CRnsrYabPnv38X/BMu1RHs19x8XN3xolkgeXwrTSPeoQUT56zTVTW24w31+jtK8VVJ4G9vVVr38NANh53bI2C9fHrXp6tlHS8U3zJT4rSFavh+4ktNG9MvEOu9augWDekBeCb5c1FOUmdxEaL4G2OYzUGHV+fRfy3Qp7CO69MisSzjV2QBYfdGN9/H+7KdidlEGID6uAYj/hQrr41fhEBFdxFUFaI5dvP5RNmUPxwWaN3lGzZXu+c0CbByDwF1iL5Gc58xGwW1Uxqz9zS/WxWvMBGa0+F0rRlApJMLnftyBjoE23DKnCtBqAFaVto6dj+xhvrow4qh0s+Z2pWKYxdwEZCVlwn4iZ77BCTF18CsVxQ0yT/QLFlVzYChOe1HQfXEjBuKlQTK4topMNsvwpCKDzXgwzIOX5ZuBsAXG8ooU2oOCszZ+kIPw4JdFBKKqAAREkHrYMVoKMQxi8P94qTmsP8rVKZxN0YVad1pUiErgBCBgzpy+faQH3GGc0CzVbXkgAAAAAAAAAAAAA","DAL-01":"data:image/webp;base64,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","REL-01-2P":"data:image/webp;base64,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","REL-02":"data:image/webp;base64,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","LED-10":"data:image/webp;base64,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","LED-75":"data:image/webp;base64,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","DWN-02":"data:image/webp;base64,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","CCL-01-S":"data:image/webp;base64,UklGRnQFAABXRUJQVlA4WAoAAAAgAAAAPwEAPwEASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgghgMAABAyAJ0BKkABQAE+kUieTCWkoqIiMvkYsBIJaW74XxT8kbIfhp3Qtj83v7JfhkxAPQuLLC9wXuC9wXuC9wXuC9wXuC9wXuC9wXuC9wXuC9wXuC9wXuC9wXuC9wXuC9wXuC9wXuC9wXtB3brwERi4MDMuky8J839U57lPvJRj/DZGhD55CXn1E9CY8igSQgvo1JFl+RlxwmttsE4L8JfCpupRJ1U0n6sgVMOnigf5dYUVt57s/FyQTmrPqCv0t0Gf5I/5GeLCmqRcU/3BU1lxGVQEo04A8PvHUnG9N3+BQhdoMgysXjU7NCsTBPu1H/zyLese84tBh0+u/ZvbsejUb3IA/YBENSaoQO5CAx10LTW8YJrAxJb8aOhz+1ZXAtH125ayHfUAgcQg+favA6vAOA0b8AYt7/LNAlL6LsMbKwNlo2hcSA9z9ylHZTEGlbRUMc/JbHTsLUkDsdQx1rRHLv/qz0gqc9pY6wvcF7gvcF7gvcF7gvcF7gvcF7gvcF7gvcF7gvcF7gvcF7gvcF7gvcF7gvcF7gvcFMAA/v8nMAAAAAAAAAEGpay0N1EVBOSV1h24mFK7MONAM164z6OVK8dmfnKWboPGM1DW2IHS99fIG/KRM72C2RMDJs0zOnqB4LA4kiVO7El/++crob/kFCJJzpVzegqVDFH3RdzxvHBAmdH8Pd9LIuNHiT07+vWrsD1N414c8khJonuvDQRvOb+mbMOPIJvzbotcVGQ0PmWgO79yJTxhqkKZboUH9DquLi9b3ebue439sZNFP/WoQ5nfSOBca15sNPM2loRt/+e8lktoe/SBuk9i2t9Ubyao20WCNzdcqxMUg+BWbr72TZs68FwP7p+jI7zHO9u5xdamY5kISmaIMgaYqX+umagiKA1nsfGgLsh/NSUkRH2+zK/sww1WiR8zg/YDrIO+/HQ+NU8e5DhysxuEyYO8sdEL71eBwvWtg6obkp9MLCOuFhzpBffu0TsWyo8KMF2VtmbN7B+Uo40SA7ehvxGb01Usws8zh6TXXW6uAh69JH+KQlegFCwZUZK52PsatvjmeViKRhtRj4V6fd+2io4jbcRps5GAGKgrCCsKsPFv302uMFxk40Aaf5IyNR2SEGEyquCya+yeWKZOzzYL7/Wh8WZvenADOS8HM7ALrFrZe8/3AONrCUmGlk7E0oR0PZQAAAAAAAAAAAAA","TRM-01":"data:image/webp;base64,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","WIN-01":"data:image/webp;base64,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","WMS-01":"data:image/webp;base64,UklGRrgDAABXRUJQVlA4WAoAAAAgAAAAPwEAPwEASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggygEAALAhAJ0BKkABQAE+kUihTCWkriIhe0hpwBIJaW7hc/Eb83AD/2o93V610R9a6I+tdEfWuiPrXRH1roj610R9a6I+tZiU4QyQU426I+tdEXxcAb6gb1jboj610R6vWgOl+M2COPkf4UkhhrTXJZFcf4Ukhg+tc1qrFx9OYXz493V610R9eSV/8f4Ukhg+tdInZtWM5WuiPrXRNakVfZecrXRH1rusEMzwLmskhg+tdEfeVCWoqXRH1roj6zWWjHqLzHu6vWuiPYoV9YCxnJQCsZnWcrXRH1roXV/DM4wH2TjcAAFf8n6x6h8j/CkkMH0wqlrRmlS0gkBR7ur1roj610R9a6I+tdEfWuiPrXRH1roj610R9aygAP7/JzAAC7QQ1nDZyY7O5eLoSVz63N8HNOSI9ypyCuWI0YXHP3cynDQRh/e0RGwjyXUeg4S/IpNoWSRB2CgWcaN9aU/JLqJStFfrGROwn3SlAaGlG41K3IYOBcefc70Y2VdYx1RUf+DuuWD5dGi03o4kVK2oSkoAr9OntqB83dHAP4IGu+rlkfCwMwN7ikB+LC6jL5HXasFhUVjwVExGTLGKozsJLgoqY56Q50vA+uwAAAAA","WPH-01":"data:image/webp;base64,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","WRT-01":"data:image/webp;base64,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","SPR-01":"data:image/webp;base64,UklGRuIEAABXRUJQVlA4WAoAAAAgAAAAPwEAPwEASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg9AIAANArAJ0BKkABQAE+kUieTCWkoyIi1XiIsBIJaW7hdKEb83gzcFS4CCEEIIQQghBCCEEIIQQghBCCEEIIQQghBCCEEIIQQghBCCEEIIQQghBCCEEIIQPyxavQFvqtJv2QIoyDGL+z797MSYkxJh6Cof4RFQV4M8+dVD2bNzuYiZQNQ/DGGGCleAvF4mbZKzJk1pEPmjCLwTE92xbZ+rwPxRUg4E2bs3ZumZxaRRbgj1xiTEmJLtR88pE6M8Aov5sI1D8MYUbRxexpuDBU/EqGtD3OsSAwOXEuJcS4P/EnE/WTy7cQXb/0vWztxiMqm5Nybk3JCsvggX2JnLnyDkkAM0Wa/LiXEtD9hlqAb1iikmI+n3/dzLNaqBUooZjdwPwxhjDGGFxhxtgMqHIqbW0rz/bNflxLiXBgQfOiv6cF1bTJuTcm5NyfcsuCNQ/DGGMMYYwxhjDGGMMYYwxhjDGGMMYYwxhjDGEwAP7/RfgAAAxzAfwvxAme3lfJHxlnU4iltiXbLU9ETjcUXvOyAlqN+5XAfe4zlM2GleQ7e+933MifqLzITwG3OEhzKCbo/y+EFBGe+UrHZQC5USvmiewClnXRWjMerJs+YDz4JflqSBf6hVQE2oZ8Hih71pjr7Qj4toNJTx/ZX6t3+xzmFBZtS2nZNujA3UCZZRuP4Iv2JugYl8LYDTvr2hqanCtAYFdJiQ3OS9lvUDsyb9HYKQXYGq/CdSjI8hDGpJswl5geL9KbhILT6OeTtNf8l0JLaJJLp6sLQwc1+p/3bUVllQu1WLcPn66lDiJlV5UuiFVVJY0oYsbygIvHxRkTfJFDWegos3WyMUv5X18XcrGkjg9KmS7E4JHfX/fR/NvQfSXMFXsJ7RLgnBt7mxXuxc1eqRztVLVHFTQSK2HASe4p5EZxJyRL+MQeQJNQAwD8VL3q8h0qDLCDl2KiYnVRGGpDZHtnv+QExnJItC7vLCxucS++Luq+nbdSkwCOig580DslAlgAAAAAAA=="};
+const bildeAv = kode => bildeUrl(D.modeller[kode]) || (/^data:image\/webp;base64,/.test(STDBILDER[kode] || "") ? STDBILDER[kode] : "");
+const trygg = u => /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
+const bildeUrl = d => /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(d?.bilde || "") ? d.bilde : "";
+const dokLenker = d => DOKS.filter(([f]) => trygg(d?.[f])).map(([f, t]) => `<a class="doklnk" href="${esc(trygg(d[f]))}" target="_blank" rel="noopener noreferrer">${t}</a>`).join("");
+const treff = (...v) => !q || v.join(" ").toLowerCase().includes(q);
+
+/* ---------- visninger ---------- */
+let pl = 0;
+function planlegg(){ cancelAnimationFrame(pl); pl = requestAnimationFrame(render); }
+function render(){
+  const hash = (location.hash || "#enheter").slice(1);
+  document.querySelectorAll("#tabs a").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + hash));
+  $("#hjem").textContent = D.meta.oppsett?.hjem ? "· " + D.meta.oppsett.hjem : "";
+  const v = {enheter: vEnheter, scenarier: vScenarier, brytere: vBrytere, automatikk: vAuto, mer: vMer}[hash] || vEnheter;
+  $("#view").innerHTML = v();
+  if(document.getElementById("panel").classList.contains("open") && aapen) vis(aapen);
+}
+function romChips(){
+  return `<div class="bar"><button class="chip" data-rom="" aria-pressed="${!romFilter}">Alle rom</button>${romListe().map(r => `<button class="chip" data-rom="${esc(r)}" aria-pressed="${romFilter === r}">${esc(r)}</button>`).join("")}</div>`;
+}
+function tomt(){
+  return `<div class="empty"><p><b>Ingen data ennå.</b></p><p>${mode === "lokal" ? "Gå til <a href='#mer'>Mer</a> og importer en Excel-fil eksportert fra appen." : "Legg til en enhet, eller importer en Excel-fil under <a href='#mer'>Mer</a>."}</p></div>`;
+}
+function vEnheter(){
+  if(!Object.keys(D.enheter).length) return `<div class="bar"><button class="btn pri" data-act="nyEnhet">+ Ny enhet</button></div>` + tomt();
+  let html = `<div class="bar"><button class="btn pri" data-act="nyEnhet">+ Ny enhet</button></div>` + romChips();
+  for(const rom of romListe()){
+    if(romFilter && rom !== romFilter) continue;
+    const rows = enheter().filter(([, e]) => romAv(e) === rom && treff(e.navn, e.modell, e.sn, rom));
+    if(!rows.length) continue;
+    html += `<div class="room">${esc(rom)}</div><div class="list">` + rows.map(([id, e]) => {
+      const nS = scenarier().filter(([, s]) => s.innhold && id in s.innhold).length;
+      const nK = Object.values(D.koblinger).filter(k => k.fra === id).length;
+      const sub = isUtgang(e) ? `${nS} scenarier${e.timer ? " · timer " + esc(e.timer) : ""}` : `${nK} koblinger`;
+      return `<button class="row" data-open="e:${esc(id)}"><b>${esc(e.navn)}</b> <span class="tag">${esc(e.modell || "?")}</span><div class="sub">${esc(e.kategori || "")} · ${sub}</div></button>`;
+    }).join("") + `</div>`;
+  }
+  return html;
+}
+function vScenarier(){
+  const list = scenarier().filter(([, s]) => treff(s.navn, s.merknad, s.utlosesAv));
+  let html = `<div class="bar"><button class="btn pri" data-act="nyttScenario">+ Nytt scenario</button><button class="chip" data-act="matrise" aria-pressed="${visMatrise}">Vis som matrise</button></div>`;
+  if(!list.length) return html + tomt();
+  if(visMatrise){
+    const ut = enheter().filter(([id, e]) => isUtgang(e) && list.some(([, s]) => s.innhold && id in s.innhold));
+    html += `<div class="scroll"><table class="mx"><thead><tr><th class="l">Utgang</th>${list.map(([sid, s]) => `<th><button class="lnk" data-open="s:${esc(sid)}">${esc(s.navn)}</button></th>`).join("")}</tr></thead><tbody>` +
+      ut.map(([id, e]) => `<tr><td class="l"><button class="lnk" data-open="e:${esc(id)}">${esc(e.navn)}</button><br><span class="note">${esc(romAv(e))} · ${esc(e.modell)}</span></td>${list.map(([, s]) => { const v = s.innhold?.[id]; return `<td class="${v == null ? "" : v === "Av" ? "off" : "on"}">${esc(v ?? "")}</td>`; }).join("")}</tr>`).join("") + `</tbody></table></div>`;
+    return html;
+  }
+  return html + `<div class="list">` + list.map(([sid, s]) => {
+    const st = [...utlosTekst(s), ...startesAv(sid).map(x => x.txt)];
+    return `<button class="row" data-open="s:${esc(sid)}"><span class="dot" style="background:${FARGER[s.farge] || "#8a959a"}"></span><b>${esc(s.navn)}</b> <span class="tag">${Object.keys(s.innhold || {}).length} enheter</span>${s.skjult ? ` <span class="tag">skjult</span>` : ""}<div class="sub">${st.length ? esc(st.slice(0, 2).join(" · ")) + (st.length > 2 ? ` · +${st.length - 2}` : "") : "Ingen knapp (app / tale)"}</div></button>`;
+  }).join("") + `</div>`;
+}
+function vBrytere(){
+  const fra = enheter().filter(([id]) => Object.values(D.koblinger).some(k => k.fra === id));
+  let html = `<div class="bar"><button class="btn pri" data-act="nyKobling">+ Ny kobling</button></div>` + romChips();
+  if(!fra.length) return html + tomt();
+  for(const rom of romListe()){
+    if(romFilter && rom !== romFilter) continue;
+    const rows = fra.filter(([, e]) => romAv(e) === rom && treff(e.navn, e.modell, rom));
+    if(!rows.length) continue;
+    html += `<div class="room">${esc(rom)}</div><div class="list">` + rows.map(([id, e]) => {
+      const ks = Object.entries(D.koblinger).filter(([, k]) => k.fra === id).sort((a, b) => KNAPPER.indexOf(a[1].knapp) - KNAPPER.indexOf(b[1].knapp) || TRYKK.indexOf(a[1].trykk) - TRYKK.indexOf(b[1].trykk));
+      return `<div class="row"><button class="lnk" data-open="e:${esc(id)}">${esc(e.navn)}</button> <span class="tag">${esc(e.modell)}</span>` +
+        ks.map(([kid, k]) => `<div class="k"><span class="note">${esc(k.knapp || "")}</span><span class="note">${esc(k.trykk || "")}</span><span><button class="lnk" data-edit="k:${esc(kid)}">${esc(maalTekst(k))}</button></span></div>`).join("") + `</div>`;
+    }).join("") + `</div>`;
+  }
+  return html;
+}
+function maalTekst(k){
+  if(k.type === "scenario") return "Scenario: " + malListe(k).map(sNavn).join(", ") + (k.merknad ? " – " + k.merknad : "");
+  if(k.type === "enhet") return malListe(k).map(m => m === k.fra ? "Egen utgang" : eNavn(m)).join(" + ") + (k.merknad ? " – " + k.merknad : "");
+  return k.merknad || (k.type === "meny" ? "Åpner menyen" : "Ingenting");
+}
+function vAuto(){
+  const list = Object.entries(D.automatikk).filter(([, a]) => treff(a.navn, a.type, a.merknad, (a.enheter || []).map(eNavn).join(" ")))
+    .sort((a, b) => String(a[1].type).localeCompare(b[1].type, "no") || String(a[1].navn).localeCompare(b[1].navn, "no"));
+  let html = `<div class="bar"><button class="btn pri" data-act="nyAuto">+ Ny automatikk</button></div>`;
+  if(!list.length) return html + tomt();
+  let typ = null;
+  for(const [id, a] of list){
+    if(a.type !== typ){ if(typ !== null) html += `</div>`; typ = a.type; html += `<div class="room">${esc(typ || "Annet")}</div><div class="list">`; }
+    const tid = [a.paa && "på: " + a.paa, a.av && "av: " + a.av].filter(Boolean).join(" · ");
+    html += `<button class="row" data-open="a:${esc(id)}"><b>${esc(a.navn)}</b> <span class="tag">${esc(a.status || "")}</span><div class="sub">${esc((a.enheter || []).map(eNavn).join(", ") || a.enheterTekst || "")}${tid ? " · " + esc(tid) : ""}</div></button>`;
+  }
+  return html + `</div>`;
+}
+/* Fysiske enheter: utganger med samme serienummer er én modul (f.eks. REL-02 og DIM-02 med to kanaler). «× 3» i modellnavnet teller som tre. */
+function modellAntall(){
+  const ant = {}, sett = {};
+  for(const [id, e] of Object.entries(D.enheter)) if(e.modell){
+    const k = modellFor(e.modell)[0], n = Number((String(e.modell).match(/[×x]\s*(\d+)/) || [])[1]) || 1;
+    const nokkel = e.sn ? "sn:" + e.sn : "id:" + id; sett[k] = sett[k] || new Set();
+    if(!sett[k].has(nokkel)){ sett[k].add(nokkel); ant[k] = (ant[k] || 0) + n; }
+  }
+  return ant;
+}
+function modellRader(){
+  const ant = modellAntall();
+  const koder = [...new Set([...Object.keys(ant), ...Object.keys(D.modeller)])].filter(Boolean).sort();
+  return koder.filter(k => treff(k, D.modeller[k]?.navn)).map(k => { const d = D.modeller[k], b = bildeAv(k);
+    return `<button class="row mkort" data-open="m:${esc(k)}">${b ? `<img src="${b}" alt="">` : `<span class="ph">${esc(k.slice(0, 3))}</span>`}<span><b>${esc(k)}</b><span class="sub">${esc(d?.navn || "")}</span></span><span class="lvl" title="Antall fysiske enheter">${ant[k] ? ant[k] + " stk" : "–"}</span></button>`; }).join("");
+}
+function dModell(kode){
+  const d = D.modeller[kode], b = bildeAv(kode), eget = !!bildeUrl(d), l = dokLenker(d);
+  const brukt = enheter().filter(([, e]) => e.modell && modellFor(e.modell)[0] === kode).map(([id, e]) => `<li><button class="lnk" data-open="e:${esc(id)}">${esc(e.navn)}</button> <span class="note">${esc(romAv(e))}${e.modell !== kode ? " · " + esc(e.modell) : ""}</span></li>`);
+  return `<div class="note">Modell</div><h2>${esc(kode)}</h2>${d?.navn ? `<p style="margin:4px 0 0">${esc(d.navn)}</p>` : ""}
+   ${b ? `<img class="mbilde" src="${b}" alt="Bilde av ${esc(kode)}">` : `<div class="mbilde tomt">Ingen bilde ennå</div>`}
+   <div class="acts" style="margin-top:8px"><button class="btn" data-act="bilde" data-id="${esc(kode)}">${b ? "Bruk eget bilde" : "Legg til bilde"}</button>${eget ? `<button class="btn dan" data-act="fjernBilde" data-id="${esc(kode)}">${STDBILDER[kode] ? "Tilbake til Plejd-bildet" : "Fjern bilde"}</button>` : ""}</div>${b && !eget ? `<p class="note">Bilde: plejd.com</p>` : ""}
+   <h3>Dokumenter</h3>${l ? `<div class="doks">${l}</div>` : `<p class="note">Ingen lenker lagt inn.</p>`}${d?.merknad ? `<p class="note">${esc(d.merknad)}</p>` : ""}
+   <h3>I anlegget: ${modellAntall()[kode] || 0} stk · ${kapasitet().rader[kode]?.objekter || 0} objekter</h3>${li(brukt)}
+   <div class="acts"><button class="btn pri" data-act="modell" data-id="${esc(kode)}">${d ? "Endre lenker" : "Legg til lenker"}</button></div>`;
+}
+function fModell(kode){
+  const d = D.modeller[kode] || {};
+  return `<h2>${kode ? "Lenker for " + esc(kode) : "Ny modell"}</h2><form data-form="m" data-id="${esc(kode || "")}">
+   ${fld("Modellkode", inp("kode", kode, 'required placeholder="f.eks. DIM-01-2P"'))}${fld("Beskrivelse", inp("navn", d.navn))}
+   ${DOKS.map(([f, t]) => fld(t, inp(f, d[f], 'type="url" placeholder="https://…"'))).join("")}
+   ${fld("Objekter per enhet (systemkapasitet)", inp("objekter", d.objekter, 'type="number" min="1" placeholder="1 for enkanals, 2 for tokanals"'))}
+   ${fld("Merknad", inp("merknad", d.merknad))}
+   <p class="note">Produktsidene ligger på plejd.com/products. Lenkene til dokumentene står under «Downloads» på hver produktside.</p>
+   <div class="acts"><button class="btn pri">Lagre</button>${kode && D.modeller[kode] ? `<button type="button" class="btn dan" data-act="slettM" data-id="${esc(kode)}">Slett</button>` : ""}<button type="button" class="btn" data-${kode ? "open" : "close"}="${kode ? "m:" + esc(kode) : ""}">Avbryt</button></div></form>`;
+}
+async function lagBilde(fil){
+  const url = URL.createObjectURL(fil);
+  try{
+    const img = await new Promise((ok, feil) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => feil(new Error("ukjent bildeformat")); i.src = url; });
+    const max = 480, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    let d = c.toDataURL("image/webp", 0.82); if(!d.startsWith("data:image/webp")) d = c.toDataURL("image/jpeg", 0.82);
+    return d;
+  } finally { URL.revokeObjectURL(url); }
+}
+/* Systemkapasitet. Regler: enkanals enhet 1 objekt, tokanals 2, armaturgruppe 2, trådløse knapper og sensorer 1 per knapp/sensor. */
+const erGruppe = m => /gruppe|[×x]\s*\d+/i.test(String(m || ""));
+const erTradlos = e => e.kategori === "bryter" || e.kategori === "sensor";
+function kapasitet(){
+  const mod = {};
+  for(const [id, e] of Object.entries(D.enheter)){ const k = e.sn ? "sn:" + e.sn : "id:" + id; (mod[k] = mod[k] || []).push([id, e]); }
+  const rader = {}; let sum = 0;
+  for(const liste of Object.values(mod)){
+    const [, e0] = liste[0], mk = e0.modell ? modellFor(e0.modell)[0] : "Uten modell", md = D.modeller[mk];
+    let obj, regel;
+    if(erTradlos(e0)){ obj = liste.reduce((t, [id]) => t + Math.max(1, new Set(Object.values(D.koblinger).filter(k => k.fra === id).map(k => k.knapp || "?")).size), 0); regel = "1 per knapp/sensor"; }
+    else if(erGruppe(e0.modell)){ obj = 2 * liste.length; regel = "armaturgruppe: 2"; }
+    else { const per = Number(md?.objekter) || 1; obj = Math.max(per, liste.length); regel = obj > 1 ? obj + "-kanals" : "enkanals"; }
+    const n = Number((String(e0.modell).match(/[×x]\s*(\d+)/) || [])[1]) || 1;
+    const r = rader[mk] = rader[mk] || {fysiske: 0, styrte: 0, objekter: 0, regel};
+    r.fysiske += n; r.styrte += liste.filter(([, e]) => isUtgang(e)).length; r.objekter += obj; sum += obj;
+  }
+  const rom = romListe().filter(r => r !== "Uten rom").length; sum += rom;
+  return {rader, rom, sum, maks: Number(D.meta.oppsett?.maksObjekter) || 240};
+}
+function kapasitetHtml(){
+  const {rader, sum, maks} = kapasitet(), R = Object.values(rader);
+  const fys = R.reduce((t, r) => t + r.fysiske, 0), sty = R.reduce((t, r) => t + r.styrte, 0), pst = Math.min(100, sum / maks * 100);
+  return `<h2 style="font-size:24px;margin:6px 0 12px">Anlegget</h2>
+  <div class="kpi"><div><b>${fys}</b><span>fysiske enheter</span></div><div><b>${sty}</b><span>styrte enheter</span></div><div><b>${sum}/${maks}</b><span>objekter brukt</span></div></div>
+  <div class="kap" role="img" aria-label="${sum} av ${maks} objekter brukt"><i style="width:${pst.toFixed(1)}%"></i></div>
+  <p class="note">${maks - sum >= 0 ? `${maks - sum} objekter ledig (${Math.round(pst)} % brukt).` : `${sum - maks} objekter over grensen.`} Detaljer per modell står nederst på siden.</p>`;
+}
+function kapasitetDetaljer(){
+  const {rader, rom, sum, maks} = kapasitet(), R = Object.entries(rader).sort((a, b) => a[0].localeCompare(b[0]));
+  const fys = R.reduce((t, [, r]) => t + r.fysiske, 0), sty = R.reduce((t, [, r]) => t + r.styrte, 0);
+  return `<details class="kdet"${kapÅpen ? " open" : ""}><summary>Objekter per modell (${sum}/${maks})</summary>
+  <p class="note">Regler: enkanals enhet 1 objekt, tokanals 2, armaturgruppe 2, trådløse knapper og sensorer 1 per knapp/sensor (telt fra koblingene), hvert rom 1. Antall objekter per enhet kan endres for hver modell.</p>
+  <div class="scroll"><table class="ktab"><thead><tr><th>Modell</th><th>Fysiske</th><th>Styrte</th><th>Objekter</th><th>Regel</th></tr></thead><tbody>
+  ${R.map(([k, r]) => `<tr><td><button class="lnk" data-open="m:${esc(k)}">${esc(k)}</button></td><td>${r.fysiske}</td><td>${r.styrte || "–"}</td><td>${r.objekter}</td><td class="note">${esc(r.regel)}</td></tr>`).join("")}
+  <tr><td>Rom</td><td>–</td><td>–</td><td>${rom}</td><td class="note">1 per rom</td></tr>
+  <tr class="sum"><td>Sum</td><td>${fys}</td><td>${sty}</td><td>${sum}/${maks}</td><td></td></tr></tbody></table></div>
+  <form data-form="maks" class="bar" style="margin-top:10px"><label class="note" for="maksObj">Systemgrense</label><input id="maksObj" name="maks" type="number" min="1" value="${maks}" style="max-width:110px"><button class="btn">Lagre</button></form></details>`;
+}
+let kapÅpen = false;
+document.addEventListener("toggle", ev => { if(ev.target.matches?.(".kdet")) kapÅpen = ev.target.open; }, true);
+function vMer(){
+  const n = c => Object.keys(D[c]).length;
+  return kapasitetHtml() + `<h2 style="font-size:24px;margin:34px 0 12px">Eksport og import</h2>
+  <p>${n("enheter")} rader i enhetslista · ${n("koblinger")} koblinger · ${n("scenarier")} scenarier · ${n("automatikk")} automatikk</p>
+  <div class="acts"><button class="btn pri" data-act="eksport">Eksporter til Excel</button><button class="btn" data-act="import">Importer fra Excel</button></div>
+  <p class="note">Eksporten har ark for oppslag og scenario-matrise å lese i, og ark med ID-er som appen kan lese inn igjen. Rediger gjerne i Excel og importer tilbake. Import erstatter alt som er lagret nå.</p>
+  <h2 style="font-size:20px;margin:28px 0 8px">Lagring</h2>
+  <p class="note">${mode === "db" ? "Dataene ligger i databasen til denne Claude-siden og er de samme på alle enhetene dine." : "Dataene ligger i denne nettleseren. Flytt dem mellom enheter med eksport og import."}</p>
+  <h2 style="font-size:20px;margin:28px 0 8px">Modeller i anlegget</h2>
+  <p class="note">Trykk på en modell for bilde, dokumenter og hvilke enheter som bruker den.</p>
+  <div class="bar"><button class="btn" data-act="modell" data-id="">+ Ny modell</button></div>
+  <div class="list">${modellRader()}</div>
+  <h2 style="font-size:20px;margin:28px 0 8px">Navn på hjemmet</h2>
+  <form data-form="hjem" class="bar"><input name="hjem" value="${esc(D.meta.oppsett?.hjem || "")}" style="max-width:260px"><button class="btn">Lagre</button></form>
+  <h2 style="font-size:20px;margin:28px 0 8px">Kapasitet i detalj</h2>${kapasitetDetaljer()}`;
+}
+
+/* ---------- detaljpanel ---------- */
+let aapen = null;
+function vis(fn){ aapen = fn; $("#sheet").innerHTML = `<button class="x" data-close aria-label="Lukk">×</button>` + fn(); const p = $("#panel"); if(!p.classList.contains("open")){ p.classList.add("open"); p.setAttribute("aria-hidden", "false"); $("#sheet").scrollTop = 0; } }
+function lukk(){ aapen = null; const p = $("#panel"); p.classList.remove("open"); p.setAttribute("aria-hidden", "true"); }
+const li = items => items.length ? `<ul>${items.join("")}</ul>` : `<p class="note">Ingen.</p>`;
+function dEnhet(id){
+  const e = D.enheter[id]; if(!e) return `<p>Enheten finnes ikke lenger.</p>`;
+  const styrer = [], startS = [], egne = [];
+  for(const [kid, k] of Object.entries(D.koblinger).filter(([, k]) => k.fra === id)){
+    if(k.type === "enhet" && malListe(k).includes(id)) egne.push(`<li>Egen ${esc((k.knapp || "inngang").toLowerCase())} <span class="note">– ${esc(k.trykk || "")}${k.merknad ? " · " + esc(k.merknad) : ""}</span> <button class="lnk note" data-edit="k:${esc(kid)}">endre</button></li>`);
+    if(k.type === "enhet" && malListe(k).every(m => m === id)) continue;
+    if(k.type === "scenario") startS.push(`<li>${malListe(k).map(s => `<button class="lnk" data-open="s:${esc(s)}">${esc(sNavn(s))}</button>`).join(", ")} <span class="note">– ${esc(kTekst(k))}${k.merknad ? " · " + esc(k.merknad) : ""}</span> <button class="lnk note" data-edit="k:${esc(kid)}">endre</button></li>`);
+    else styrer.push(`<li>${k.type === "enhet" ? malListe(k).filter(m => m !== id).map(m => `<button class="lnk" data-open="e:${esc(m)}">${esc(eNavn(m))}</button>`).join(" + ") : esc(maalTekst(k))} <span class="note">– ${esc(kTekst(k))}${k.type === "enhet" && k.merknad ? " · " + esc(k.merknad) : ""}${k.hast ? " · " + esc(k.hast) : ""}</span> <button class="lnk note" data-edit="k:${esc(kid)}">endre</button></li>`);
+  }
+  const styresAv = Object.entries(D.koblinger).filter(([, k]) => k.type === "enhet" && malListe(k).includes(id) && k.fra !== id)
+    .map(([kid, k]) => `<li><button class="lnk" data-open="e:${esc(k.fra)}">${esc(eNavn(k.fra))}</button> <span class="tag">${esc(D.enheter[k.fra]?.modell || "?")}</span> <span class="note">– ${esc(kTekst(k))}${romAv(D.enheter[k.fra]) !== romAv(e) ? " · " + esc(romAv(D.enheter[k.fra])) : ""}</span></li>`);
+  const iS = scenarier().filter(([, s]) => s.innhold && id in s.innhold).map(([sid, s]) => {
+    const st = [...utlosTekst(s), ...startesAv(sid).map(x => x.txt)];
+    return `<li><span class="lvl">${esc(s.innhold[id])}</span><button class="lnk" data-open="s:${esc(sid)}">${esc(s.navn)}</button><div class="note">${st.length ? "Startes av " + esc(st.join("; ")) : "Ingen knapp (app / tale)"}</div></li>`;
+  });
+  const au = Object.entries(D.automatikk).filter(([, a]) => (a.enheter || []).includes(id)).map(([aid, a]) => `<li><button class="lnk" data-open="a:${esc(aid)}">${esc(a.navn)}</button> <span class="tag">${esc(a.status || "")}</span><div class="note">${esc([a.paa && "På: " + a.paa, a.niva, a.av && "Av: " + a.av, a.naar].filter(Boolean).join(" · "))}</div></li>`);
+  if(e.timer) au.unshift(`<li>Timer på enheten: slår seg av etter ${esc(e.timer)}</li>`);
+  const sammeSN = e.sn ? enheter().filter(([oid, o]) => oid !== id && o.sn === e.sn).map(([oid, o]) => `<li><button class="lnk" data-open="e:${esc(oid)}">${esc(o.navn)}</button> <span class="note">(${esc(o.utgang || o.modell)})</span></li>`) : [];
+  const inst = [["Kategori", e.kategori], ["Modell", e.modell], ["Utgang", e.utgang], ["Serienr.", e.sn], ["Lyskilde / last", e.lyskilde], ["Dimmeområde", e.dimme], ["Myk på/av", e.myk], ["Etter strømbrudd", e.strombrudd], ["Timer", e.timer], ["Andre innstillinger", e.andre], ["Merknad", e.merknad]].filter(x => x[1]);
+  const hist = (e.historikk || []).slice().reverse().map(h => `<li>${esc(h.dato)}: ${esc(h.fra)} → ${esc(h.til)}${h.notat ? " · " + esc(h.notat) : ""}</li>`);
+  return `<div class="note">${esc(romAv(e))}</div><h2>${esc(e.navn)}</h2><span class="tag">${esc(e.modell || "?")}</span>
+   ${styrer.length || startS.length ? `<h3>Styrer</h3>${li(styrer)}` : ""}
+   ${startS.length ? `<h3>Starter scenario</h3>${li(startS)}` : ""}
+   ${isUtgang(e) || egne.length ? `<h3>Styres av</h3>${li([...egne, ...styresAv])}` : ""}
+   ${isUtgang(e) ? `<h3>Med i scenarier (${iS.length})</h3>${li(iS)}` : ""}
+   <h3>Automatikk</h3>${li(au)}
+   ${sammeSN.length ? `<h3>Samme modul</h3>${li(sammeSN)}` : ""}
+   <h3>Innstillinger</h3>${li(inst.map(([k, v]) => `<li><span class="note">${esc(k)}</span><br>${esc(v)}</li>`))}
+   ${(() => { if(!e.modell) return ""; const [mk, md] = modellFor(e.modell); const l = dokLenker(md), b = bildeAv(mk);
+     return `<h3>Modell og dokumenter</h3><button class="row mkort" data-open="m:${esc(mk)}">${b ? `<img src="${b}" alt="">` : ""}<span><b>${esc(mk)}</b>${md?.navn ? `<span class="sub">${esc(md.navn)}</span>` : ""}<span class="sub">Vis info om modellen</span></span></button>${l ? `<div class="doks">${l}</div>` : ""}`; })()}
+   ${hist.length ? `<h3>Bytter</h3>${li(hist)}` : ""}
+   <div class="acts"><button class="btn pri" data-edit="e:${esc(id)}">Rediger</button><button class="btn" data-act="bytt" data-id="${esc(id)}">Bytt enhet</button><button class="btn" data-act="nyKobling" data-fra="${esc(id)}">+ Kobling</button><button class="btn dan" data-act="slettE" data-id="${esc(id)}">Fjern enhet</button></div>`;
+}
+function dScenario(sid){
+  const s = D.scenarier[sid]; if(!s) return `<p>Scenariet finnes ikke lenger.</p>`;
+  const st = startesAv(sid).map(x => `<li><button class="lnk" data-open="e:${esc(x.id)}">${esc(x.txt)}</button>${x.merk ? `<div class="note">${esc(x.merk)}</div>` : ""}</li>`);
+  for(const t of utlosTekst(s)) st.unshift(`<li>${esc(t)}</li>`);
+  const inn = s.innhold || {}; let body = "";
+  for(const rom of romListe()){
+    const r = Object.keys(inn).filter(id => romAv(D.enheter[id]) === rom || (!D.enheter[id] && rom === romListe()[0]));
+    if(!r.length) continue;
+    body += `<div class="room">${esc(rom)}</div><ul>` + r.sort((a, b) => eNavn(a).localeCompare(eNavn(b), "no")).map(id => `<li><span class="lvl">${esc(inn[id])}</span><button class="lnk" data-open="e:${esc(id)}">${esc(eNavn(id))}</button> <span class="tag">${esc(D.enheter[id]?.modell || "?")}</span></li>`).join("") + `</ul>`;
+  }
+  return `<div class="note"><span class="dot" style="background:${FARGER[s.farge] || "#8a959a"}"></span>${esc(s.farge || "")}${s.skjult ? " · skjult i romlisten" : ""}</div><h2>${esc(s.navn)}</h2>
+   ${s.merknad ? `<div class="warn">${esc(s.merknad)}</div>` : ""}
+   <h3>Startes av</h3>${li(st.length ? st : [`<li class="note">Ingen knapp – startes fra app eller talestyring</li>`])}
+   <h3>Innhold (${Object.keys(inn).length} enheter)</h3>${body || `<p class="note">Ingen enheter.</p>`}
+   <div class="acts"><button class="btn pri" data-edit="s:${esc(sid)}">Rediger</button><button class="btn" data-act="kopierS" data-id="${esc(sid)}">Kopier</button><button class="btn dan" data-act="slettS" data-id="${esc(sid)}">Slett</button></div>`;
+}
+function dAuto(aid){
+  const a = D.automatikk[aid]; if(!a) return `<p>Finnes ikke lenger.</p>`;
+  const rows = [["Status", a.status], ["Slår på", a.paa], ["Nivå", a.niva], ["Slår av", a.av], ["Når", a.naar], ["Merknad", a.merknad]].filter(x => x[1]);
+  return `<div class="note">${esc(a.type)}</div><h2>${esc(a.navn)}</h2>
+   <h3>Enheter</h3>${li([...(a.enheter || []).map(id => `<li><button class="lnk" data-open="e:${esc(id)}">${esc(eFull(id))}</button></li>`), ...(a.enheterTekst ? [`<li class="note">${esc(a.enheterTekst)}</li>`] : [])])}
+   <h3>Innstillinger</h3>${li(rows.map(([k, v]) => `<li><span class="note">${esc(k)}</span><br>${esc(v)}</li>`))}
+   <div class="acts"><button class="btn pri" data-edit="a:${esc(aid)}">Rediger</button><button class="btn dan" data-act="slettA" data-id="${esc(aid)}">Slett</button></div>`;
+}
+
+/* ---------- skjemaer ---------- */
+function enhetVelger(navn, valgt, kunUtganger, nivaa){
+  let h = `<div class="pick" data-pick="${navn}">`;
+  for(const rom of romListe()){
+    const r = enheter().filter(([, e]) => romAv(e) === rom && (!kunUtganger || isUtgang(e)));
+    if(!r.length) continue;
+    h += `<div class="g">${esc(rom)}</div>` + r.map(([id, e]) => {
+      const on = nivaa ? valgt && id in valgt : (valgt || []).includes(id);
+      return `<label class="it"><input type="checkbox" value="${esc(id)}" ${on ? "checked" : ""}><span>${esc(e.navn)} <span class="tag">${esc(e.modell)}</span></span>${nivaa ? `<input class="lv" list="nivaer" value="${esc(on ? valgt[id] : "")}" placeholder="nivå" aria-label="Nivå for ${esc(e.navn)}">` : ""}</label>`;
+    }).join("");
+  }
+  return h + `</div><datalist id="nivaer"><option>På</option><option>Av</option><option>100 %</option><option>75 %</option><option>50 %</option><option>25 %</option><option>10 %</option><option>Min</option></datalist>`;
+}
+const opt = (list, v) => list.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}" ${val === v ? "selected" : ""}>${esc(lab)}</option>`; }).join("");
+const fld = (lab, html) => `<label>${esc(lab)}</label>${html}`;
+const inp = (n, v, extra = "") => `<input name="${n}" value="${esc(v ?? "")}" ${extra}>`;
+function fEnhet(id){
+  const e = D.enheter[id] || {kategori: "utgang", rom: romFilter || ""};
+  return `<h2>${id ? "Rediger enhet" : "Ny enhet"}</h2><form data-form="e" data-id="${esc(id || "")}">
+   ${fld("Navn", inp("navn", e.navn, "required"))}
+   ${fld("Rom", inp("rom", e.rom, 'list="romliste" required'))}<datalist id="romliste">${romListe().map(r => `<option>${esc(r)}</option>`).join("")}</datalist>
+   ${fld("Modell", inp("modell", e.modell, 'list="modeller" placeholder="f.eks. DIM-01-2P"'))}<datalist id="modeller">${[...new Set(Object.values(D.enheter).map(x => x.modell).filter(Boolean))].sort().map(m => `<option>${esc(m)}</option>`).join("")}</datalist>
+   ${fld("Kategori", `<select name="kategori">${opt([["utgang","Utgang (lys/uttak)"],["bryter","Bryter / inngang"],["sensor","Sensor"],["termostat","Termostat"]], e.kategori)}</select>`)}
+   ${fld("Serienummer", inp("sn", e.sn))}${fld("Utgang på modulen", inp("utgang", e.utgang, 'placeholder="f.eks. utg. 1"'))}
+   ${fld("Lyskilde / last", inp("lyskilde", e.lyskilde))}${fld("Dimmeområde", inp("dimme", e.dimme, 'placeholder="f.eks. 10–100 %"'))}
+   ${fld("Myk på/av", inp("myk", e.myk))}${fld("Etter strømbrudd", inp("strombrudd", e.strombrudd, 'list="sb"'))}<datalist id="sb"><option>Forrige status</option><option>Av</option><option>På</option></datalist>
+   ${fld("Timer (slår seg av etter)", inp("timer", e.timer, 'placeholder="f.eks. 1 time"'))}
+   ${fld("Andre innstillinger", `<textarea name="andre">${esc(e.andre || "")}</textarea>`)}${fld("Merknad", `<textarea name="merknad">${esc(e.merknad || "")}</textarea>`)}
+   <div class="acts"><button class="btn pri">Lagre</button><button type="button" class="btn" data-${id ? "open" : "close"}="${id ? "e:" + esc(id) : ""}">Avbryt</button></div></form>`;
+}
+function fBytt(id){
+  const e = D.enheter[id];
+  return `<h2>Bytt enhet</h2><p class="note">${esc(e.navn)} · ${esc(romAv(e))}. Koblinger, scenarier og automatikk beholdes – bare modell og serienummer endres, og byttet lagres i historikken.</p>
+  <form data-form="bytt" data-id="${esc(id)}">${fld("Ny modell", inp("modell", e.modell, "required"))}${fld("Nytt serienummer", inp("sn", ""))}${fld("Notat", inp("notat", "", 'placeholder="f.eks. defekt, byttet av elektriker"'))}
+  ${e.sn ? `<label class="it" style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" name="alle" checked style="width:20px;height:20px"> <span>Bytt også andre utganger på samme modul (SN ${esc(e.sn)})</span></label>` : ""}
+  <div class="acts"><button class="btn pri">Lagre bytte</button><button type="button" class="btn" data-open="e:${esc(id)}">Avbryt</button></div></form>`;
+}
+function fKobling(kid, fra){
+  const k = D.koblinger[kid] || {fra: fra || "", knapp: "Venstre", trykk: "Opp/ned", type: "enhet", mal: []};
+  const sel = malListe(k);
+  return `<h2>${kid ? "Rediger kobling" : "Ny kobling"}</h2><form data-form="k" data-id="${esc(kid || "")}">
+   ${fld("Fra (bryter, inngang eller sensor)", `<select name="fra" required><option value="">Velg …</option>${enheter().map(([id, e]) => `<option value="${esc(id)}" ${id === k.fra ? "selected" : ""}>${esc(romAv(e) + " – " + e.navn + " (" + (e.modell || "?") + ")")}</option>`).join("")}</select>`)}
+   ${fld("Knapp / inngang", `<input name="knapp" list="knl" value="${esc(k.knapp || "")}"><datalist id="knl">${KNAPPER.map(x => `<option>${esc(x)}</option>`).join("")}</datalist>`)}
+   ${fld("Trykk", `<input name="trykk" list="trl" value="${esc(k.trykk || "")}"><datalist id="trl">${TRYKK.map(x => `<option>${esc(x)}</option>`).join("")}</datalist>`)}
+   ${fld("Gjør", `<select name="type" data-toggle>${opt([["enhet","Styrer enheter"],["scenario","Starter scenario"],["meny","Åpner meny"],["ingen","Ingenting"]], k.type)}</select>`)}
+   <div data-show="scenario" ${k.type === "scenario" ? "" : "hidden"}>${fld("Scenario", `<select name="scen"><option value="">Velg …</option>${scenarier().map(([sid, s]) => `<option value="${esc(sid)}" ${sel.includes(sid) ? "selected" : ""}>${esc(s.navn)}</option>`).join("")}</select>`)}</div>
+   <div data-show="enhet" ${k.type === "enhet" ? "" : "hidden"}>${fld("Enheter den styrer", enhetVelger("mal", k.type === "enhet" ? sel : [], false, false))}</div>
+   ${fld("Dimmehastighet", inp("hast", k.hast, 'placeholder="f.eks. 2 s"'))}${fld("Merknad", inp("merknad", k.merknad))}
+   <div class="acts"><button class="btn pri">Lagre</button>${kid ? `<button type="button" class="btn dan" data-act="slettK" data-id="${esc(kid)}">Slett</button>` : ""}<button type="button" class="btn" data-close>Avbryt</button></div></form>`;
+}
+function fScenario(sid){
+  const s = D.scenarier[sid] || {farge: "Blå", innhold: {}};
+  return `<h2>${sid ? "Rediger scenario" : "Nytt scenario"}</h2><form data-form="s" data-id="${esc(sid || "")}">
+   ${fld("Navn", inp("navn", s.navn, "required"))}${fld("Farge", `<select name="farge">${opt(Object.keys(FARGER), s.farge)}</select>`)}
+   <label class="it" style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" name="skjult" ${s.skjult ? "checked" : ""} style="width:20px;height:20px"> <span>Skjult i romlisten</span></label>
+   ${fld("Utløses også av (utenom knapper)", inp("utlosesAv", s.utlosesAv, 'placeholder="f.eks. Brannsentralen"'))}${fld("Merknad", inp("merknad", s.merknad))}
+   ${fld("Innhold – huk av og skriv nivå", enhetVelger("innhold", s.innhold || {}, true, true))}
+   <p class="note">Knappene som starter scenariet stilles inn under Brytere.</p>
+   <div class="acts"><button class="btn pri">Lagre</button><button type="button" class="btn" data-${sid ? "open" : "close"}="${sid ? "s:" + esc(sid) : ""}">Avbryt</button></div></form>`;
+}
+function fAuto(aid){
+  const a = D.automatikk[aid] || {type: "Tidsfunksjon", status: "Aktiv", enheter: []};
+  return `<h2>${aid ? "Rediger automatikk" : "Ny automatikk"}</h2><form data-form="a" data-id="${esc(aid || "")}">
+   ${fld("Type", `<input name="type" list="atl" value="${esc(a.type)}"><datalist id="atl"><option>Tidsfunksjon</option><option>Bevegelsessensor</option><option>Timer på enhet</option><option>Annet</option></datalist>`)}
+   ${fld("Navn", inp("navn", a.navn, "required"))}${fld("Status", `<select name="status">${opt(["Aktiv","Inaktiv"], a.status)}</select>`)}
+   ${fld("Slår på", inp("paa", a.paa, 'placeholder="f.eks. 15 min etter solnedgang"'))}${fld("Nivå", inp("niva", a.niva))}${fld("Slår av", inp("av", a.av))}${fld("Når / gjentas", inp("naar", a.naar, 'placeholder="f.eks. hver dag"'))}
+   ${fld("Merknad", inp("merknad", a.merknad))}${fld("Enheter", enhetVelger("enh", a.enheter || [], false, false))}
+   <div class="acts"><button class="btn pri">Lagre</button><button type="button" class="btn" data-${aid ? "open" : "close"}="${aid ? "a:" + esc(aid) : ""}">Avbryt</button></div></form>`;
+}
+function bekreft(tekst, ja){ vis(() => `<h2>Er du sikker?</h2><p>${esc(tekst)}</p><div class="acts"><button class="btn pri dan" id="jaKnapp">Ja</button><button class="btn" data-close>Avbryt</button></div>`); $("#jaKnapp").onclick = async () => { lukk(); try{ await ja(); }catch(e){ toast("Feil: " + (e.code || e.message)); } }; }
+
+/* ---------- lagring av skjemaer ---------- */
+const fv = (f, n) => (f.elements[n]?.value || "").trim();
+const plukk = f => [...f.querySelectorAll(`.pick input[type=checkbox]:checked`)].map(c => c.value);
+async function lagreSkjema(f){
+  const id0 = f.dataset.id, t = f.dataset.form;
+  try{
+    if(t === "maks"){ await settDok("meta", "oppsett", {...(D.meta.oppsett || {}), maksObjekter: Number(fv(f, "maks")) || 240}); toast("Lagret"); return; }
+    if(t === "hjem"){ await settDok("meta", "oppsett", {...(D.meta.oppsett || {}), hjem: fv(f, "hjem")}); toast("Lagret"); return; }
+    if(t === "m"){
+      const kode = modellKode(fv(f, "kode")); if(!kode){ toast("Skriv inn modellkode"); return; }
+      const old = D.modeller[id0 || kode] || {};
+      const d = {...old, navn: fv(f, "navn"), merknad: fv(f, "merknad"), objekter: fv(f, "objekter")}; for(const [n] of DOKS) d[n] = fv(f, n);
+      await settDok("modeller", kode, d); if(id0 && id0 !== kode && D.modeller[id0]) await slettDok("modeller", id0);
+      vis(() => dModell(kode)); toast("Lagret"); return;
+    }
+    if(t === "e"){
+      const id = id0 || newId("e"); const old = D.enheter[id] || {};
+      const d = {...old}; for(const n of ["navn","rom","modell","kategori","sn","utgang","lyskilde","dimme","myk","strombrudd","timer","andre","merknad"]) d[n] = fv(f, n);
+      await settDok("enheter", id, d); vis(() => dEnhet(id)); toast("Enheten er lagret"); return;
+    }
+    if(t === "bytt"){
+      const id = id0, e = D.enheter[id], nyM = fv(f, "modell"), nySN = fv(f, "sn"), notat = fv(f, "notat");
+      const dato = new Date().toLocaleDateString("no-NO");
+      const ids = f.elements.alle?.checked && e.sn ? enheter().filter(([, o]) => o.sn === e.sn).map(([i]) => i) : [id];
+      for(const i of ids){ const o = D.enheter[i]; const hist = [...(o.historikk || []), {dato, fra: `${o.modell || "?"} ${o.sn || ""}`.trim(), til: `${nyM} ${nySN}`.trim(), notat}];
+        await settDok("enheter", i, {...o, modell: nyM, sn: nySN, historikk: hist}); }
+      vis(() => dEnhet(id)); toast(ids.length > 1 ? `Byttet ${ids.length} utganger` : "Byttet"); return;
+    }
+    if(t === "k"){
+      const id = id0 || newId("k"), type = fv(f, "type");
+      const mal = type === "scenario" ? (fv(f, "scen") ? [fv(f, "scen")] : []) : type === "enhet" ? plukk(f) : [];
+      if(!fv(f, "fra")){ toast("Velg hvor koblingen kommer fra"); return; }
+      await settDok("koblinger", id, {fra: fv(f, "fra"), knapp: fv(f, "knapp"), trykk: fv(f, "trykk"), type, mal, hast: fv(f, "hast"), merknad: fv(f, "merknad")});
+      const fra = fv(f, "fra"); vis(() => dEnhet(fra)); toast("Koblingen er lagret"); return;
+    }
+    if(t === "s"){
+      const id = id0 || newId("s"); const old = D.scenarier[id] || {rekkefolge: scenarier().length};
+      const innhold = {}; for(const it of f.querySelectorAll(`.pick .it`)){ const c = it.querySelector("input[type=checkbox]"); if(c.checked) innhold[c.value] = it.querySelector(".lv").value.trim() || "På"; }
+      await settDok("scenarier", id, {...old, navn: fv(f, "navn"), farge: fv(f, "farge"), skjult: f.elements.skjult.checked, utlosesAv: fv(f, "utlosesAv"), merknad: fv(f, "merknad"), innhold});
+      vis(() => dScenario(id)); toast("Scenariet er lagret"); return;
+    }
+    if(t === "a"){
+      const id = id0 || newId("a"); const old = D.automatikk[id] || {};
+      const d = {...old}; for(const n of ["type","navn","status","paa","niva","av","naar","merknad"]) d[n] = fv(f, n); d.enheter = plukk(f);
+      await settDok("automatikk", id, d); vis(() => dAuto(id)); toast("Lagret"); return;
+    }
+  }catch(e){ toast("Kunne ikke lagre: " + (e.code || e.message)); }
+}
+
+/* ---------- Excel ---------- */
+function bygg(){
+  const wb = XLSX.utils.book_new(); const add = (n, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), n);
+  const opp = [];
+  for(const [id, e] of enheter()){
+    for(const k of Object.values(D.koblinger).filter(k => k.fra === id)) opp.push({Enhet: `${romAv(e)} – ${e.navn} (${e.modell})`, Hva: k.type === "scenario" ? "Starter scenario" : k.type === "enhet" ? (malListe(k).includes(id) ? "Styres av" : "Styrer") : "Knapp", Detaljer: `${kTekst(k)}: ${maalTekst(k)}`});
+    for(const k of Object.values(D.koblinger).filter(k => k.type === "enhet" && k.fra !== id && malListe(k).includes(id))) opp.push({Enhet: `${romAv(e)} – ${e.navn} (${e.modell})`, Hva: "Styres av", Detaljer: `${eFull(k.fra)} – ${kTekst(k)}`});
+    for(const [sid, s] of scenarier().filter(([, s]) => s.innhold && id in s.innhold)) opp.push({Enhet: `${romAv(e)} – ${e.navn} (${e.modell})`, Hva: "Med i scenario", Detaljer: `${s.navn}: ${s.innhold[id]}`});
+    for(const a of Object.values(D.automatikk).filter(a => (a.enheter || []).includes(id))) opp.push({Enhet: `${romAv(e)} – ${e.navn} (${e.modell})`, Hva: "Automatikk", Detaljer: `${a.navn} (${a.status}) ${[a.paa, a.av].filter(Boolean).join(" / ")}`});
+  }
+  add("Oppslag", opp);
+  const sc = scenarier(), ut = enheter().filter(([, e]) => isUtgang(e));
+  const mx = [{Rom: "", Utgang: "Startes av", Modell: "", ...Object.fromEntries(sc.map(([sid, s]) => [s.navn, [...utlosTekst(s), ...startesAv(sid).map(x => x.txt)].join("\n")]))},
+    ...ut.map(([id, e]) => ({Rom: romAv(e), Utgang: e.navn, Modell: e.modell, ...Object.fromEntries(sc.map(([, s]) => [s.navn, s.innhold?.[id] ?? ""]))}))];
+  add("Scenario-matrise", mx);
+  add("Enheter", enheter().map(([id, e]) => ({ID: id, Kategori: e.kategori, Rom: e.rom, Navn: e.navn, Modell: e.modell, "Serienr.": e.sn, Utgang: e.utgang, "Lyskilde / last": e.lyskilde, "Dimmeområde": e.dimme, "Myk": e.myk, "Etter strømbrudd": e.strombrudd, Timer: e.timer, "Andre innstillinger": e.andre, Merknad: e.merknad, Historikk: (e.historikk || []).map(h => `${h.dato}: ${h.fra} → ${h.til} ${h.notat || ""}`.trim()).join("\n")})));
+  add("Koblinger", Object.entries(D.koblinger).sort((a, b) => enhetSort([a[1].fra, D.enheter[a[1].fra] || {}], [b[1].fra, D.enheter[b[1].fra] || {}])).map(([id, k]) => ({ID: id, "Fra (ID)": k.fra, Fra: eFull(k.fra), Knapp: k.knapp, Trykk: k.trykk, Type: k.type, "Mål (ID-er)": malListe(k).join(", "), "Mål": k.type === "scenario" ? malListe(k).map(sNavn).join(", ") : malListe(k).map(eNavn).join(", "), Dimmehastighet: k.hast, Merknad: k.merknad})));
+  add("Scenarier", sc.map(([id, s]) => ({ID: id, Navn: s.navn, Farge: s.farge, Skjult: s.skjult ? "Ja" : "Nei", "Utløses også av": s.utlosesAv, Merknad: s.merknad, "Rekkefølge": s.rekkefolge})));
+  add("Scenarioinnhold", sc.flatMap(([sid, s]) => Object.entries(s.innhold || {}).map(([eid, v]) => ({"Scenario-ID": sid, Scenario: s.navn, "Enhet-ID": eid, Enhet: eNavn(eid), "Nivå": v}))));
+  add("Automatikk", Object.entries(D.automatikk).map(([id, a]) => ({ID: id, Type: a.type, Navn: a.navn, Status: a.status, "Enheter (ID-er)": (a.enheter || []).join(", "), Enheter: (a.enheter || []).map(eNavn).join(", "), "Slår på": a.paa, "Nivå": a.niva, "Slår av": a.av, "Når": a.naar, Merknad: a.merknad})));
+  add("Modeller", Object.entries(D.modeller).sort().map(([k, d]) => ({Modell: k, Beskrivelse: d.navn, Produktside: d.produktside, Datablad: d.datablad, Bruksanvisning: d.bruksanvisning, "Samsvarserklæring": d.samsvar, "Objekter per enhet": d.objekter, Merknad: d.merknad})));
+  add("Kapasitet", (() => { const k = kapasitet(); return [...Object.entries(k.rader).map(([m, r]) => ({Modell: m, "Fysiske enheter": r.fysiske, "Styrte enheter": r.styrte, Objekter: r.objekter, Regel: r.regel})), {Modell: "Rom", Objekter: k.rom, Regel: "1 per rom"}, {Modell: "Sum", "Fysiske enheter": Object.values(k.rader).reduce((t, r) => t + r.fysiske, 0), "Styrte enheter": Object.values(k.rader).reduce((t, r) => t + r.styrte, 0), Objekter: k.sum + "/" + k.maks, Regel: ""}]; })());
+  add("Om", [{Info: "Arkene Enheter, Koblinger, Scenarier, Scenarioinnhold, Automatikk og Modeller leses inn igjen av appen (bruk ID-kolonnene). Oppslag og Scenario-matrise er bare for lesing. Hjem: " + (D.meta.oppsett?.hjem || "")}]);
+  return XLSX.write(wb, {type: "array", bookType: "xlsx"});
+}
+async function eksport(){
+  if(!window.XLSX){ toast("Excel-biblioteket er ikke lastet"); return; }
+  const data = bygg(), navn = `Plejd-oversikt ${new Date().toLocaleDateString("sv-SE")}.xlsx`;
+  if(downloads){ try{ await downloads.save({filename: navn, data}); toast("Filen er lagret"); }catch(e){ if(e.code !== "declined") toast("Kunne ikke lagre: " + e.code); } return; }
+  if(mode === "lokal"){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data])); a.download = navn; a.click(); return; }
+  toast("Nedlasting er ikke tilgjengelig her");
+}
+const s = v => v == null ? "" : String(v).trim();
+const ids = v => s(v).split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
+async function importer(file){
+  const wb = XLSX.read(await file.arrayBuffer());
+  const ark = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n], {defval: ""}) : null;
+  const E = ark("Enheter"), K = ark("Koblinger"), S = ark("Scenarier"), SI = ark("Scenarioinnhold"), A = ark("Automatikk"), MO = ark("Modeller");
+  if(!E){ toast("Fant ikke arket «Enheter» i filen"); return; }
+  const N = {enheter:{}, koblinger:{}, scenarier:{}, automatikk:{}};
+  for(const r of E){ const id = s(r.ID) || newId("e"); const old = D.enheter[id] || {};
+    N.enheter[id] = {kategori: s(r.Kategori) || "utgang", rom: s(r.Rom), navn: s(r.Navn), modell: s(r.Modell), sn: s(r["Serienr."]), utgang: s(r.Utgang), lyskilde: s(r["Lyskilde / last"]), dimme: s(r["Dimmeområde"]), myk: s(r.Myk), strombrudd: s(r["Etter strømbrudd"]), timer: s(r.Timer), andre: s(r["Andre innstillinger"]), merknad: s(r.Merknad), ...(old.historikk ? {historikk: old.historikk} : {})}; }
+  for(const r of K || []){ const id = s(r.ID) || newId("k"); N.koblinger[id] = {fra: s(r["Fra (ID)"]), knapp: s(r.Knapp), trykk: s(r.Trykk), type: s(r.Type) || "enhet", mal: ids(r["Mål (ID-er)"]), hast: s(r.Dimmehastighet), merknad: s(r.Merknad)}; }
+  (S || []).forEach((r, i) => { const id = s(r.ID) || newId("s"); N.scenarier[id] = {navn: s(r.Navn), farge: s(r.Farge) || "Blå", skjult: /^(ja|true|1)$/i.test(s(r.Skjult)), utlosesAv: s(r["Utløses også av"]), merknad: s(r.Merknad), rekkefolge: Number(r["Rekkefølge"]) || i, innhold: {}}; });
+  for(const r of SI || []){ const sc = N.scenarier[s(r["Scenario-ID"])]; if(sc && s(r["Enhet-ID"])) sc.innhold[s(r["Enhet-ID"])] = s(r["Nivå"]) || "På"; }
+  for(const r of A || []){ const id = s(r.ID) || newId("a"); N.automatikk[id] = {type: s(r.Type), navn: s(r.Navn), status: s(r.Status), enheter: ids(r["Enheter (ID-er)"]), paa: s(r["Slår på"]), niva: s(r["Nivå"]), av: s(r["Slår av"]), naar: s(r["Når"]), merknad: s(r.Merknad)}; }
+  if(MO){ N.modeller = {}; for(const r of MO){ const k = modellKode(r.Modell); if(!k) continue; const b = D.modeller[k]?.bilde;
+    N.modeller[k] = {navn: s(r.Beskrivelse), produktside: s(r.Produktside), datablad: s(r.Datablad), bruksanvisning: s(r.Bruksanvisning), samsvar: s(r["Samsvarserklæring"]), objekter: s(r["Objekter per enhet"]), merknad: s(r.Merknad), ...(b ? {bilde: b} : {})}; } }
+  const tall = c => Object.keys(N[c]).length;
+  bekreft(`Filen har ${tall("enheter")} enheter, ${tall("koblinger")} koblinger, ${tall("scenarier")} scenarier og ${tall("automatikk")} automatikk. Alt som er lagret nå blir erstattet.`, async () => {
+    const jobb = []; for(const c of Object.keys(N)){ for(const [id, d] of Object.entries(N[c])) if(JSON.stringify(D[c][id]) !== JSON.stringify(d)) jobb.push(["set", c, id, d]); for(const id of Object.keys(D[c])) if(!(id in N[c])) jobb.push(["del", c, id]); }
+    let i = 0;
+    for(const [op, c, id, d] of jobb){ toast(`Importerer … ${++i} av ${jobb.length}`, 60000); if(op === "set") await settDok(c, id, d); else await slettDok(c, id); if(mode === "db" && i % 20 === 0) await new Promise(r => setTimeout(r, 400)); }
+    toast(jobb.length ? `Importert: ${jobb.length} endringer` : "Ingen endringer i filen");
+  });
+}
+
+/* ---------- hendelser ---------- */
+document.addEventListener("click", async ev => {
+  const t = ev.target.closest("[data-open],[data-edit],[data-act],[data-close],[data-rom]"); if(!t) return;
+  if(t.matches("[data-close]") && !t.dataset.open){ lukk(); return; }
+  if(t.dataset.rom !== undefined){ romFilter = t.dataset.rom; planlegg(); return; }
+  if(t.dataset.open){ const [k, id] = [t.dataset.open.slice(0, 1), t.dataset.open.slice(2)]; vis(() => k === "e" ? dEnhet(id) : k === "s" ? dScenario(id) : k === "m" ? dModell(id) : dAuto(id)); $("#sheet").scrollTop = 0; return; }
+  if(t.dataset.edit){ const [k, id] = [t.dataset.edit.slice(0, 1), t.dataset.edit.slice(2)]; const f = {e: fEnhet, k: fKobling, s: fScenario, a: fAuto}[k]; aapen = null; vis(() => f(id)); aapen = null; return; }
+  const a = t.dataset.act, id = t.dataset.id;
+  if(a === "nyEnhet"){ vis(() => fEnhet()); aapen = null; }
+  else if(a === "nyttScenario"){ vis(() => fScenario()); aapen = null; }
+  else if(a === "nyKobling"){ vis(() => fKobling(null, t.dataset.fra)); aapen = null; }
+  else if(a === "nyAuto"){ vis(() => fAuto()); aapen = null; }
+  else if(a === "bytt"){ vis(() => fBytt(id)); aapen = null; }
+  else if(a === "modell"){ vis(() => fModell(id)); aapen = null; }
+  else if(a === "bilde"){ bildeFor = id; $("#bildefil").click(); }
+  else if(a === "fjernBilde"){ const d = {...D.modeller[id]}; delete d.bilde; await settDok("modeller", id, d); }
+  else if(a === "slettM") bekreft(`Slette lenker og bilde for ${id}?`, async () => { await slettDok("modeller", id); });
+  else if(a === "matrise"){ visMatrise = !visMatrise; planlegg(); }
+  else if(a === "eksport") eksport();
+  else if(a === "import") $("#fil").click();
+  else if(a === "kopierS"){ const s0 = D.scenarier[id]; const nid = newId("s"); await settDok("scenarier", nid, {...JSON.parse(JSON.stringify(s0)), navn: s0.navn + " (kopi)", rekkefolge: scenarier().length}); vis(() => dScenario(nid)); }
+  else if(a === "slettK") bekreft("Slette denne koblingen?", async () => { await slettDok("koblinger", id); });
+  else if(a === "slettA") bekreft("Slette denne automatikken?", async () => { await slettDok("automatikk", id); });
+  else if(a === "slettS"){ const n = Object.values(D.koblinger).filter(k => k.type === "scenario" && malListe(k).includes(id)).length;
+    bekreft(`Slette scenariet «${sNavn(id)}»?${n ? ` ${n} knappekoblinger til scenariet slettes også.` : ""}`, async () => { for(const [kid, k] of Object.entries(D.koblinger)) if(k.type === "scenario" && malListe(k).includes(id)) await slettDok("koblinger", kid); await slettDok("scenarier", id); }); }
+  else if(a === "slettE") bekreft(`Slette «${eNavn(id)}»? Koblingene fra enheten slettes, og den fjernes fra scenarier, andre koblinger og automatikk. Vil du bare bytte den ut, bruk «Bytt enhet».`, async () => {
+    for(const [kid, k] of Object.entries(D.koblinger)){ if(k.fra === id) await slettDok("koblinger", kid); else if(malListe(k).includes(id)) await settDok("koblinger", kid, {...k, mal: malListe(k).filter(m => m !== id)}); }
+    for(const [sid, s0] of Object.entries(D.scenarier)) if(s0.innhold && id in s0.innhold){ const inn = {...s0.innhold}; delete inn[id]; await settDok("scenarier", sid, {...s0, innhold: inn}); }
+    for(const [aid, a0] of Object.entries(D.automatikk)) if((a0.enheter || []).includes(id)) await settDok("automatikk", aid, {...a0, enheter: a0.enheter.filter(x => x !== id)});
+    await slettDok("enheter", id); toast("Enheten er slettet"); });
+});
+document.addEventListener("submit", ev => { ev.preventDefault(); lagreSkjema(ev.target); });
+document.addEventListener("change", ev => {
+  if(ev.target.matches("[data-toggle]")){ const f = ev.target.form; f.querySelectorAll("[data-show]").forEach(d => d.hidden = d.dataset.show !== ev.target.value); }
+  if(ev.target.matches(".pick input.lv") && ev.target.value){ ev.target.closest(".it").querySelector("input[type=checkbox]").checked = true; }
+});
+let bildeFor = "";
+$("#bildefil").addEventListener("change", async ev => { const f = ev.target.files[0]; ev.target.value = ""; if(!f || !bildeFor) return;
+  try{ const bilde = await lagBilde(f); const kode = bildeFor; await settDok("modeller", kode, {...(D.modeller[kode] || {navn: "", merknad: ""}), bilde}); vis(() => dModell(kode)); toast("Bildet er lagret"); }
+  catch(e){ toast("Kunne ikke bruke bildet: " + (e.code || e.message)); } });
+$("#fil").addEventListener("change", async ev => { const f = ev.target.files[0]; ev.target.value = ""; if(f) try{ await importer(f); }catch(e){ toast("Kunne ikke lese filen: " + e.message); } });
+$("#q").addEventListener("input", ev => { q = ev.target.value.trim().toLowerCase(); planlegg(); });
+document.addEventListener("keydown", ev => { if(ev.key === "Escape") lukk(); });
+addEventListener("hashchange", () => { lukk(); planlegg(); });
+start();
+}
+</script>
+</body>
+</html>
