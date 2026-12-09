@@ -119,6 +119,30 @@ table.mx{border-collapse:collapse;font-size:13px}
 .kap{height:12px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden;margin:12px 0 6px}.kap i{display:block;height:100%;background:var(--plejd)}
 .kdet{border:1px solid var(--line);border-radius:12px;padding:4px 14px 12px}.kdet summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center}.kdet .scroll{max-height:none}
 .ktab{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}.ktab th,.ktab td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.ktab th:first-child,.ktab td:first-child,.ktab th:last-child,.ktab td:last-child{text-align:left}.ktab th{font-size:13px;color:var(--mut);font-weight:600}.ktab .sum td{font-weight:700;border-bottom:0}
+.valg{display:grid;gap:8px}
+form label.vk{display:flex;align-items:flex-start;gap:12px;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:16px;font-weight:500;cursor:pointer}
+form label.vk:has(input:checked){border-color:var(--plejd);box-shadow:0 0 0 1px var(--plejd);background:var(--accbg)}
+form label.vk input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--plejd)}
+.vk span{display:grid;gap:2px}.vk small{font-size:13px;color:var(--mut);font-weight:400}
+.to{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.mhode{display:flex;gap:14px;align-items:center;margin:4px 0 12px}.mhode img,.mhode .ph{width:72px;height:72px;border-radius:14px;object-fit:contain;background:#fff;border:1px solid var(--line);flex:none}.mhode .ph{display:grid;place-items:center;font-weight:700;color:var(--mut)}.mhode h2{margin:0}
+.faner,.seg{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:6px 0 14px}
+.faner button,.seg button{flex:none;border:0;background:none;padding:10px 12px;font-size:15px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap;min-height:44px}
+.faner button[aria-selected=true],.seg button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--plejd)}
+.vkort{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.vr{display:flex;justify-content:space-between;gap:14px;padding:12px 14px;border-top:1px solid var(--line);font-size:15px}.vr:first-child{border-top:0}
+.vr span{color:var(--mut)}.vr b{font-weight:600;color:var(--acc);text-align:right}
+.prog{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 4px}.prog span{font-size:12px;padding:4px 9px;border-radius:99px;background:var(--bg2);color:var(--mut)}.prog .naa{background:var(--plejd);color:#fff;font-weight:600}.prog .ferdig{background:var(--accbg);color:var(--acc)}
+.g2{font-size:13px;font-weight:600;color:var(--mut);margin:16px 0 6px}
+.mvalg{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+form label.mv{display:grid;justify-items:center;text-align:center;gap:2px;margin:0;padding:10px 6px;border:1px solid var(--line);border-radius:12px;color:var(--ink);cursor:pointer}
+form label.mv:has(input:checked){border-color:var(--plejd);box-shadow:0 0 0 2px var(--plejd);background:var(--accbg)}
+.mv input{position:absolute;opacity:0;width:1px;height:1px}
+.mv img,.mv .ph{width:64px;height:64px;object-fit:contain;border-radius:10px;background:#fff}.mv .ph{display:grid;place-items:center;background:var(--bg2);color:var(--mut);font-weight:700}
+.mv b{font-size:14px}.mv small{font-size:12px;color:var(--mut);font-weight:400}
+.iln{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:9px 0;margin-top:6px;text-align:left;font-size:14px;min-height:44px}
+.iln span:first-child{font-weight:600;white-space:nowrap}.iln span:last-child{text-align:right;color:var(--acc)}.iln span.note{color:var(--mut)}
+
 .lnk{border:0;background:none;padding:0;color:var(--acc);font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .lvl{float:right;font-weight:600;white-space:nowrap;margin-left:10px}
 .warn{background:var(--warnbg);color:var(--warn);border-radius:9px;padding:8px 11px;font-size:14px;margin:8px 0}
@@ -144,7 +168,7 @@ form textarea{min-height:70px}
 const COLS = ["enheter", "koblinger", "scenarier", "automatikk", "meta", "modeller"];
 const D = {enheter:{}, koblinger:{}, scenarier:{}, automatikk:{}, meta:{}, modeller:{}};
 const ROMREKKE = ["Arbeidslys ute","Utendørs","VF","Kjellerstue","Stue","Kjøkken","Furtebua","Soverom","Teknisk rom","Matbod","Erik soverom","Vaskerom","Balkong"];
-const TRYKK = ["Opp/ned","Opp","Ned","2× opp","2× ned","Trykk","2×","Klikk og drei","Bryter på/av","Bevegelse"];
+const TRYKK = ["Bryter (veksler)","Forrigling","Opp/ned","Opp","Ned","2× opp","2× ned","Trykk","2×","Klikk og drei","Bryter på/av","Bevegelse"];
 const KNAPPER = ["Venstre","Høyre","Knapp","Dreieknapp","Inngang 1","Inngang 2","Vri-inngang","Skjermknapp","Inngang","Sensor"];
 const FARGER = {"Grønn":"#2e9d57","Rød":"#d0453a","Blå":"#2f6fd6","Lilla":"#8a4fd1","Gul":"#d8a61b","Grå":"#8a959a"};
 const $ = s => document.querySelector(s);
@@ -271,16 +295,34 @@ function vScenarier(){
     return `<button class="row" data-open="s:${esc(sid)}"><span class="dot" style="background:${FARGER[s.farge] || "#8a959a"}"></span><b>${esc(s.navn)}</b> <span class="tag">${Object.keys(s.innhold || {}).length} enheter</span>${s.skjult ? ` <span class="tag">skjult</span>` : ""}<div class="sub">${st.length ? esc(st.slice(0, 2).join(" · ")) + (st.length > 2 ? ` · +${st.length - 2}` : "") : "Ingen knapp (app / tale)"}</div></button>`;
   }).join("") + `</div>`;
 }
+let brytVis = "innganger";
+const erPilleInngang = k => erPille(D.enheter[k.fra]) && /^Inngang \d$/.test(k.knapp || "");
 function vBrytere(){
-  const fra = enheter().filter(([id]) => Object.values(D.koblinger).some(k => k.fra === id));
-  let html = `<div class="bar"><button class="btn pri" data-act="nyKobling">+ Ny kobling</button></div>` + romChips();
+  const seg = `<div class="seg" role="tablist">${[["innganger", "Innganger på piller"], ["knapper", "Knapper og sensorer"]].map(([k, t]) => `<button role="tab" aria-selected="${brytVis === k}" data-act="brytVis" data-id="${k}">${t}</button>`).join("")}</div>`;
+  if(brytVis === "innganger"){
+    let html = seg + `<p class="note">Inngangene stilles inn på pillen. Trykk på en inngang for å se eller endre den.</p>` + romChips();
+    const sett = new Set(), mods = [];
+    for(const [id, e] of enheter()) if(erPille(e) && profil(e.modell).innganger > 0){ const ids = modul(id); if(!sett.has(ids[0])){ sett.add(ids[0]); mods.push(ids); } }
+    if(!mods.length) return html + tomt();
+    for(const rom of romListe()){
+      if(romFilter && rom !== romFilter) continue;
+      const rows = mods.filter(ids => romAv(D.enheter[ids[0]]) === rom && treff(modulNavn(ids), D.enheter[ids[0]].modell, rom));
+      if(!rows.length) continue;
+      html += `<div class="room">${esc(rom)}</div><div class="list">` + rows.map(ids => { const e = D.enheter[ids[0]], p = profil(e.modell);
+        return `<div class="row"><button class="lnk" data-act="fane" data-id="${esc(ids[0])}|u:${esc(ids[0])}">${esc(modulNavn(ids))}</button> <span class="tag">${esc(modellKode(e.modell))}</span>` +
+          Array.from({length: p.innganger}, (_, i) => { const v = inngangVerdi(ids, i + 1); return `<button class="iln" data-act="fane" data-id="${esc(ids[0])}|i:${i + 1}"><span>Inngang ${i + 1}</span><span class="${v.funksjon === "ingen" ? "note" : ""}">${esc(inngangSammendrag(v, ids))}</span></button>`; }).join("") + `</div>`; }).join("") + `</div>`;
+    }
+    return html;
+  }
+  const fra = enheter().filter(([id]) => Object.values(D.koblinger).some(k => k.fra === id && !erPilleInngang(k)));
+  let html = seg + `<div class="bar"><button class="btn pri" data-act="nyKobling">+ Ny kobling</button></div>` + romChips();
   if(!fra.length) return html + tomt();
   for(const rom of romListe()){
     if(romFilter && rom !== romFilter) continue;
     const rows = fra.filter(([, e]) => romAv(e) === rom && treff(e.navn, e.modell, rom));
     if(!rows.length) continue;
     html += `<div class="room">${esc(rom)}</div><div class="list">` + rows.map(([id, e]) => {
-      const ks = Object.entries(D.koblinger).filter(([, k]) => k.fra === id).sort((a, b) => KNAPPER.indexOf(a[1].knapp) - KNAPPER.indexOf(b[1].knapp) || TRYKK.indexOf(a[1].trykk) - TRYKK.indexOf(b[1].trykk));
+      const ks = Object.entries(D.koblinger).filter(([, k]) => k.fra === id && !erPilleInngang(k)).sort((a, b) => KNAPPER.indexOf(a[1].knapp) - KNAPPER.indexOf(b[1].knapp) || TRYKK.indexOf(a[1].trykk) - TRYKK.indexOf(b[1].trykk));
       return `<div class="row"><button class="lnk" data-open="e:${esc(id)}">${esc(e.navn)}</button> <span class="tag">${esc(e.modell)}</span>` +
         ks.map(([kid, k]) => `<div class="k"><span class="note">${esc(k.knapp || "")}</span><span class="note">${esc(k.trykk || "")}</span><span><button class="lnk" data-edit="k:${esc(kid)}">${esc(maalTekst(k))}</button></span></div>`).join("") + `</div>`;
     }).join("") + `</div>`;
@@ -336,6 +378,7 @@ function fModell(kode){
   return `<h2>${kode ? "Lenker for " + esc(kode) : "Ny modell"}</h2><form data-form="m" data-id="${esc(kode || "")}">
    ${fld("Modellkode", inp("kode", kode, 'required placeholder="f.eks. DIM-01-2P"'))}${fld("Beskrivelse", inp("navn", d.navn))}
    ${DOKS.map(([f, t]) => fld(t, inp(f, d[f], 'type="url" placeholder="https://…"'))).join("")}
+   ${fld("Innganger på enheten", inp("innganger", d.innganger, 'type="number" min="0" max="4" placeholder="Tomt = standard for modellen"'))}
    ${fld("Objekter per enhet (systemkapasitet)", inp("objekter", d.objekter, 'type="number" min="1" placeholder="1 for enkanals, 2 for tokanals"'))}
    ${fld("Merknad", inp("merknad", d.merknad))}
    <p class="note">Produktsidene ligger på plejd.com/products. Lenkene til dokumentene står under «Downloads» på hver produktside.</p>
@@ -412,10 +455,11 @@ function vMer(){
 
 /* ---------- detaljpanel ---------- */
 let aapen = null;
-function vis(fn){ aapen = fn; $("#sheet").innerHTML = `<button class="x" data-close aria-label="Lukk">×</button>` + fn(); const p = $("#panel"); if(!p.classList.contains("open")){ p.classList.add("open"); p.setAttribute("aria-hidden", "false"); $("#sheet").scrollTop = 0; } }
+function vis(fn){ aapen = fn; $("#sheet").innerHTML = `<button class="x" data-close aria-label="Lukk">×</button>` + fn(); oppdaterVilkaar($("#sheet")); const p = $("#panel"); if(!p.classList.contains("open")){ p.classList.add("open"); p.setAttribute("aria-hidden", "false"); $("#sheet").scrollTop = 0; } }
 function lukk(){ aapen = null; const p = $("#panel"); p.classList.remove("open"); p.setAttribute("aria-hidden", "true"); }
 const li = items => items.length ? `<ul>${items.join("")}</ul>` : `<p class="note">Ingen.</p>`;
-function dEnhet(id){
+function dEnhet(id){ const e = D.enheter[id]; if(e && erPille(e)) return dModul(id, "u:" + id); return dEnhetInnhold(id, false); }
+function dEnhetInnhold(id, pille){
   const e = D.enheter[id]; if(!e) return `<p>Enheten finnes ikke lenger.</p>`;
   const styrer = [], startS = [], egne = [];
   for(const [kid, k] of Object.entries(D.koblinger).filter(([, k]) => k.fra === id)){
@@ -435,18 +479,18 @@ function dEnhet(id){
   const sammeSN = e.sn ? enheter().filter(([oid, o]) => oid !== id && o.sn === e.sn).map(([oid, o]) => `<li><button class="lnk" data-open="e:${esc(oid)}">${esc(o.navn)}</button> <span class="note">(${esc(o.utgang || o.modell)})</span></li>`) : [];
   const inst = [["Kategori", e.kategori], ["Modell", e.modell], ["Utgang", e.utgang], ["Serienr.", e.sn], ["Lyskilde / last", e.lyskilde], ["Dimmeområde", e.dimme], ["Myk på/av", e.myk], ["Etter strømbrudd", e.strombrudd], ["Timer", e.timer], ["Andre innstillinger", e.andre], ["Merknad", e.merknad]].filter(x => x[1]);
   const hist = (e.historikk || []).slice().reverse().map(h => `<li>${esc(h.dato)}: ${esc(h.fra)} → ${esc(h.til)}${h.notat ? " · " + esc(h.notat) : ""}</li>`);
-  return `<div class="note">${esc(romAv(e))}</div><h2>${esc(e.navn)}</h2><span class="tag">${esc(e.modell || "?")}</span>
+  return `${pille ? "" : `<div class="note">${esc(romAv(e))}</div><h2>${esc(e.navn)}</h2><span class="tag">${esc(e.modell || "?")}</span>`}
    ${styrer.length || startS.length ? `<h3>Styrer</h3>${li(styrer)}` : ""}
    ${startS.length ? `<h3>Starter scenario</h3>${li(startS)}` : ""}
    ${isUtgang(e) || egne.length ? `<h3>Styres av</h3>${li([...egne, ...styresAv])}` : ""}
    ${isUtgang(e) ? `<h3>Med i scenarier (${iS.length})</h3>${li(iS)}` : ""}
    <h3>Automatikk</h3>${li(au)}
    ${sammeSN.length ? `<h3>Samme modul</h3>${li(sammeSN)}` : ""}
-   <h3>Innstillinger</h3>${li(inst.map(([k, v]) => `<li><span class="note">${esc(k)}</span><br>${esc(v)}</li>`))}
+   ${pille ? "" : `<h3>Innstillinger</h3>` + li(inst.map(([k, v]) => `<li><span class="note">${esc(k)}</span><br>${esc(v)}</li>`))}
    ${(() => { if(!e.modell) return ""; const [mk, md] = modellFor(e.modell); const l = dokLenker(md), b = bildeAv(mk);
      return `<h3>Modell og dokumenter</h3><button class="row mkort" data-open="m:${esc(mk)}">${b ? `<img src="${b}" alt="">` : ""}<span><b>${esc(mk)}</b>${md?.navn ? `<span class="sub">${esc(md.navn)}</span>` : ""}<span class="sub">Vis info om modellen</span></span></button>${l ? `<div class="doks">${l}</div>` : ""}`; })()}
    ${hist.length ? `<h3>Bytter</h3>${li(hist)}` : ""}
-   <div class="acts"><button class="btn pri" data-edit="e:${esc(id)}">Rediger</button><button class="btn" data-act="bytt" data-id="${esc(id)}">Bytt enhet</button><button class="btn" data-act="nyKobling" data-fra="${esc(id)}">+ Kobling</button><button class="btn dan" data-act="slettE" data-id="${esc(id)}">Fjern enhet</button></div>`;
+   <div class="acts">${pille ? "" : `<button class="btn pri" data-edit="e:${esc(id)}">Rediger</button>`}<button class="btn" data-act="bytt" data-id="${esc(id)}">Bytt enhet</button><button class="btn" data-act="nyKobling" data-fra="${esc(id)}">+ Kobling</button><button class="btn dan" data-act="slettE" data-id="${esc(id)}">Fjern enhet</button></div>`;
 }
 function dScenario(sid){
   const s = D.scenarier[sid]; if(!s) return `<p>Scenariet finnes ikke lenger.</p>`;
@@ -544,6 +588,280 @@ function fAuto(aid){
 }
 function bekreft(tekst, ja){ vis(() => `<h2>Er du sikker?</h2><p>${esc(tekst)}</p><div class="acts"><button class="btn pri dan" id="jaKnapp">Ja</button><button class="btn" data-close>Avbryt</button></div>`); $("#jaKnapp").onclick = async () => { lukk(); try{ await ja(); }catch(e){ toast("Feil: " + (e.code || e.message)); } }; }
 
+/* ---------- Piller: innstillinger som i Plejd-appen ----------
+   Profil per modell: hvilken type utgang, hvor mange utganger (kanaler) og innganger. */
+const PROFILER = {
+  "DIM-01-2P": {type: "dimmer", kanaler: 1, innganger: 2, relemodus: true, gruppe: "Belysning & uttak"},
+  "DIM-01":    {type: "dimmer", kanaler: 1, innganger: 2, gruppe: "Belysning & uttak"},
+  "DIM-02":    {type: "dimmer", kanaler: 2, innganger: 2, gruppe: "Belysning & uttak"},
+  "REL-01-2P": {type: "rele", kanaler: 1, innganger: 2, gruppe: "Belysning & uttak"},
+  "REL-01":    {type: "rele", kanaler: 1, innganger: 2, gruppe: "Belysning & uttak"},
+  "REL-02":    {type: "rele", kanaler: 2, innganger: 2, gruppe: "Belysning & uttak"},
+  "SPR-01":    {type: "rele", kanaler: 1, innganger: 0, gruppe: "Belysning & uttak"},
+  "LED-10":    {type: "led", kanaler: 1, innganger: 2, gruppe: "Belysning & uttak"},
+  "LED-75":    {type: "led", kanaler: 1, innganger: 2, gruppe: "Belysning & uttak"},
+  "DAL-01":    {type: "dali", kanaler: 1, innganger: 2, gruppe: "Belysning & uttak"},
+  "CCL-01-S":  {type: "led", kanaler: 1, innganger: 0, gruppe: "Armaturer"},
+  "CCL-01":    {type: "led", kanaler: 1, innganger: 0, gruppe: "Armaturer"},
+  "DWN-01":    {type: "led", kanaler: 1, innganger: 0, gruppe: "Armaturer"},
+  "DWN-02":    {type: "led", kanaler: 1, innganger: 0, gruppe: "Armaturer"},
+  "TRL-01":    {type: "led", kanaler: 1, innganger: 0, gruppe: "Armaturer"},
+  "WPH-01":    {type: "tradlos", kategori: "bryter", gruppe: "Knapper & innganger"},
+  "WRT-01":    {type: "tradlos", kategori: "bryter", gruppe: "Knapper & innganger"},
+  "WIN-01":    {type: "tradlos", kategori: "bryter", gruppe: "Knapper & innganger"},
+  "WMS-01":    {type: "tradlos", kategori: "sensor", gruppe: "Sensorer"},
+  "TRM-01":    {type: "tradlos", kategori: "termostat", gruppe: "Termostater"}
+};
+const TYPENAVN = {dimmer: "Dimmer", rele: "Relé", led: "LED / armatur", dali: "DALI"};
+function profil(modell){
+  const [k] = modellFor(modell); let p = PROFILER[k];
+  if(!p){ let kk = modellKode(modell); while(!p && kk.lastIndexOf("-") > 3){ kk = kk.slice(0, kk.lastIndexOf("-")); p = PROFILER[kk]; } }
+  p = p ? {...p} : {type: "annet", kanaler: 1, innganger: 0, gruppe: "Andre"};
+  const n = D.modeller[k]?.innganger; if(n !== undefined && n !== "" && !isNaN(Number(n))) p.innganger = Number(n);
+  return p;
+}
+const erPille = e => !!e && isUtgang(e) && ["dimmer", "rele", "led", "dali"].includes(profil(e.modell).type);
+
+const LYSKILDER = [["LED-bakkant", "LED-bakkant (standard)", "0–200 VA (230 V)"], ["LED-forkant", "LED-forkant", "0–100 VA (230 V)"], ["Halogen/glødelampe", "Halogen/glødelampe", "0–300 W (230 V, 12 V elektronisk transformator)"]];
+const LASTER = [["Belysning", "Belysning", "Slår lys av og på."], ["Annet", "Annet", "Slår annen last av og på. Kan ha timer."]];
+const FUNKSJONER = [["styr", "Styr belysning & uttak", "Knapp eller bryter som slår av/på og dimmer."], ["bevegelse", "Bevegelsessensor", "Styrer lys og uttak når sensoren merker bevegelse."], ["scenario", "Kjør scenario", "Starter et scenario."], ["forrigling", "Forrigling", "Slår av og sperrer enhetene, f.eks. for nøkkelkortbryter."], ["ingen", "Ikke i bruk", "Inngangen gjør ingenting."]];
+const KNAPPINNST = [["Fjærbelastet", "Fjærbelastet", "Trykk for av/på, hold inne for å dimme."], ["Strømbryter standard", "Strømbryter standard", "Uten faste posisjoner – hvert vipp veksler til motsatt."], ["Strømbryter på/av", "Strømbryter på/av", "Faste posisjoner for av og på."]];
+const STROMBRUDD = ["Forrige status", "Av", "På"];
+
+/* Innstillinger for en utgang. Nye felt brukes først; ellers tolkes det som står i de gamle tekstfeltene. */
+function utgInnst(e){
+  const p = profil(e.modell), a = e.andre || "";
+  const dm = String(e.dimme || "").match(/^\s*([\d.,]+|Min)\s*[–-]\s*([\d.,]+)/i);
+  const ly = e.lyskildeType || (p.type === "dali" ? (/standard/i.test(e.lyskilde) ? "Standard" : "") : "") || (/bakkant/i.test(e.lyskilde) ? "LED-bakkant" : /forkant/i.test(e.lyskilde) ? "LED-forkant" : /halogen|glød/i.test(e.lyskilde) ? "Halogen/glødelampe" : "");
+  return {
+    last: e.last || (/^annet/i.test(e.lyskilde) ? "Annet" : /^belysning/i.test(e.lyskilde) ? "Belysning" : p.type === "rele" ? "Belysning" : ""),
+    lyskilde: ly || (p.type === "dimmer" ? "LED-bakkant" : p.type === "dali" ? "Standard" : ""),
+    kompat: e.kompat || ((a.match(/Kompatibilitetsmodus\s*(av|på)/i) || [])[1] || "").replace(/^./, c => c.toUpperCase()),
+    dimMin: e.dimMin ?? (dm ? dm[1] : ""), dimMax: e.dimMax ?? (dm ? dm[2] : ""),
+    dimKurve: e.dimKurve ?? ((a.match(/DIM-kurve:\s*([^.;]+)/i) || [])[1] || "").trim(),
+    relevern: e.relevern ?? ((a.match(/Relévern\s*([\d.,]+\s*s)/i) || [])[1] || ""),
+    relemodus: e.relemodus || ((a.match(/Relémodus\s*([12]-polet)/i) || [])[1] || ""), myk: e.myk || "", timer: /^av$/i.test(e.timer || "") ? "" : (e.timer || ""), strombrudd: e.strombrudd || ""
+  };
+}
+const ryddAndre = a => String(a || "").replace(/DIM-kurve:\s*[^.;]+[.;]?\s*/gi, "").replace(/Relévern\s*[\d.,]+\s*s[.;]?\s*/gi, "").replace(/Timer av[.;]?\s*/gi, "").replace(/Kompatibilitetsmodus\s*(av|på)[.;]?\s*/gi, "").replace(/Relémodus\s*[12]-polet[.;]?\s*/gi, "").trim();
+
+/* Modulen: utganger med samme serienummer hører til samme pille. Inngangene ligger på første utgang. */
+function modul(id){
+  const e = D.enheter[id]; if(!e) return [id];
+  if(!e.sn) return [id];
+  return Object.entries(D.enheter).filter(([, o]) => o.sn === e.sn && isUtgang(o)).sort((a, b) => String(a[1].utgang || "").localeCompare(String(b[1].utgang || ""), "no") || String(a[1].navn).localeCompare(b[1].navn, "no")).map(([i]) => i);
+}
+const modulNavn = ids => ids.map(i => eNavn(i)).join(" / ");
+function inngangK(ids, n){
+  const alle = Object.entries(D.koblinger).filter(([, k]) => ids.includes(k.fra) && k.knapp === "Inngang " + n);
+  return {hoved: alle.find(([, k]) => k.trykk !== "2×") || null, dobbel: alle.find(([, k]) => k.trykk === "2×") || null, alle};
+}
+function inngangVerdi(ids, n){
+  const {hoved, dobbel} = inngangK(ids, n), k = hoved?.[1];
+  if(!k) return {funksjon: "ingen", knappinnst: "Fjærbelastet", mal: [], scen: "", hast: "", dobbel: dobbel ? malListe(dobbel[1])[0] || "" : "", merknad: ""};
+  const funksjon = k.funksjon || (k.type === "scenario" ? "scenario" : k.trykk === "Bevegelse" ? "bevegelse" : k.trykk === "Forrigling" ? "forrigling" : k.type === "enhet" ? "styr" : "ingen");
+  const knappinnst = k.knappinnst || (k.trykk === "Bryter på/av" ? "Strømbryter på/av" : /veksler/i.test(k.trykk || "") ? "Strømbryter standard" : "Fjærbelastet");
+  return {funksjon, knappinnst, mal: k.type === "enhet" ? malListe(k) : [], scen: k.type === "scenario" ? malListe(k)[0] || "" : "", hast: k.hast || "", dobbel: dobbel ? malListe(dobbel[1])[0] || "" : "", merknad: k.merknad || ""};
+}
+function inngangSammendrag(v, egne){
+  if(v.funksjon === "ingen") return "Ikke i bruk";
+  const mal = v.mal.map(m => egne?.includes(m) ? "egen utgang" : eNavn(m));
+  if(v.funksjon === "styr") return `Belysning & uttak · ${v.knappinnst}${mal.length ? " → " + mal.join(", ") : ""}`;
+  if(v.funksjon === "scenario") return "Kjør scenario · " + (v.scen ? sNavn(v.scen) : "ikke valgt");
+  return (v.funksjon === "bevegelse" ? "Bevegelsessensor" : "Forrigling") + (mal.length ? " → " + mal.join(", ") : "");
+}
+
+/* ---------- felles skjemabyggere ---------- */
+const radioKort = (navn, valg, v) => `<div class="valg">${valg.map(([val, lab, sub]) => `<label class="vk"><input type="radio" name="${navn}" value="${esc(val)}" ${val === v ? "checked" : ""}><span><b>${esc(lab)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span></label>`).join("")}</div>`;
+const naar = (vilk, html) => `<div data-naar="${esc(vilk)}">${html}</div>`;
+const listeInp = (n, v, valg, extra = "") => `<input name="${n}" value="${esc(v ?? "")}" list="dl-${n}" ${extra}><datalist id="dl-${n}">${valg.map(x => `<option>${esc(x)}</option>`).join("")}</datalist>`;
+function oppdaterVilkaar(root){
+  for(const f of root.querySelectorAll("form")){
+    const verdi = n => { const rs = f.querySelectorAll(`input[type=radio][name="${n}"]`); if(rs.length) return [...rs].find(r => r.checked)?.value || ""; return f.elements[n]?.value || ""; };
+    for(const d of f.querySelectorAll("[data-naar]")) d.hidden = !d.dataset.naar.split(";").every(c => { const [n, vs] = c.split("="); return vs.split("|").includes(verdi(n)); });
+  }
+}
+
+function utgFelter(p, v, kanalTekst){
+  let h = `${kanalTekst ? `<p class="note" style="margin:0">${esc(kanalTekst)}</p>` : ""}
+   ${fld("Navn", inp("navn", v.navn, "required"))}
+   ${fld("Rom", inp("rom", v.rom, 'list="romliste" required'))}<datalist id="romliste">${romListe().filter(r => r !== "Uten rom").map(r => `<option>${esc(r)}</option>`).join("")}</datalist>`;
+  if(p.type === "rele"){
+    h += `<label>Last</label>${radioKort("last", LASTER, v.last || "Belysning")}
+     ${fld("Tid for relévern", listeInp("relevern", v.relevern || "1 s", ["0,5 s", "1 s", "2 s", "5 s"]))}
+     ${naar("last=Annet", fld("Timer (slår av etter)", listeInp("timer", v.timer, ["5 min", "10 min", "20 min", "30 min", "1 time", "2 t 30 min"], 'placeholder="Tomt = av"')))}
+     ${fld("Etter strømbrudd", `<select name="strombrudd">${opt(STROMBRUDD, v.strombrudd || "Forrige status")}</select>`)}
+     ${naar("last=Annet", `<p class="note">Med timer på går utgangen alltid av etter strømbrudd.</p>`)}`;
+  } else if(p.type === "dali"){
+    h += `${fld("Lyskilde", listeInp("lyskildeType", v.lyskilde || "Standard", ["Standard"]))}
+     <div class="to"><div>${fld("Laveste dimmenivå (%)", inp("dimMin", v.dimMin, 'inputmode="decimal" placeholder="f.eks. 1"'))}</div><div>${fld("Høyeste dimmenivå (%)", inp("dimMax", v.dimMax || "100", 'inputmode="decimal"'))}</div></div>
+     ${fld("Kompatibilitetsmodus", `<select name="kompat">${opt(["Av", "På"], v.kompat || "Av")}</select>`)}
+     ${fld("Myk aktivering/deaktivering", listeInp("myk", v.myk || "0,1 s", ["0 s", "0,1 s", "0,2 s", "0,5 s", "1 s", "1,5 s", "2 s"]))}
+     ${fld("Etter strømbrudd", `<select name="strombrudd">${opt(STROMBRUDD, v.strombrudd || "Forrige status")}</select>`)}`;
+  } else if(p.type === "dimmer" || p.type === "led"){
+    if(p.type === "dimmer") h += `<label>Lyskilde</label>${radioKort("lyskilde", LYSKILDER, v.lyskilde || "LED-bakkant")}`;
+    h += `<div class="to"><div>${fld("Laveste dimmenivå (%)", inp("dimMin", v.dimMin, 'inputmode="decimal" placeholder="f.eks. 10"'))}</div><div>${fld("Høyeste dimmenivå (%)", inp("dimMax", v.dimMax || "100", 'inputmode="decimal"'))}</div></div>
+     ${fld("DIM-kurve", listeInp("dimKurve", v.dimKurve || "Standard", ["Standard", "Delvis"]))}
+     ${fld("Myk aktivering/deaktivering", listeInp("myk", v.myk || "0,1 s", ["0 s", "0,1 s", "0,2 s", "0,5 s", "1 s", "1,5 s", "2 s"]))}
+     ${p.relemodus ? fld("Relémodus", `<select name="relemodus">${opt(["2-polet", "1-polet"], v.relemodus || "2-polet")}</select>`) : ""}
+     ${fld("Etter strømbrudd", `<select name="strombrudd">${opt(STROMBRUDD, v.strombrudd || "Forrige status")}</select>`)}`;
+  }
+  h += fld("Andre innstillinger", `<textarea name="andre">${esc(v.andre || "")}</textarea>`) + fld("Merknad", `<textarea name="merknad">${esc(v.merknad || "")}</textarea>`);
+  return h;
+}
+function lesUtg(f, p){
+  const d = {navn: fv(f, "navn"), rom: fv(f, "rom"), andre: fv(f, "andre"), merknad: fv(f, "merknad")};
+  const r = n => f.querySelector(`input[name="${n}"]:checked`)?.value || "";
+  if(p.type === "rele"){ d.last = r("last") || "Belysning"; d.relevern = fv(f, "relevern"); d.timer = d.last === "Annet" ? fv(f, "timer") : ""; d.strombrudd = d.timer ? "Av" : fv(f, "strombrudd"); d.lyskilde = d.last + " (relé)"; }
+  if(p.type === "dali"){ d.lyskildeType = fv(f, "lyskildeType") || "Standard"; d.lyskilde = d.lyskildeType + " (DALI)"; d.kompat = fv(f, "kompat"); d.myk = fv(f, "myk"); d.strombrudd = fv(f, "strombrudd");
+    d.dimMin = fv(f, "dimMin").replace(/\s*%$/, ""); d.dimMax = fv(f, "dimMax").replace(/\s*%$/, ""); d.dimme = d.dimMin || d.dimMax ? `${d.dimMin || "0"}–${d.dimMax || "100"} %` : ""; }
+  if(p.type === "dimmer" || p.type === "led"){
+    if(p.type === "dimmer"){ d.lyskildeType = r("lyskilde") || "LED-bakkant"; d.lyskilde = d.lyskildeType; }
+    d.dimMin = fv(f, "dimMin").replace(/\s*%$/, ""); d.dimMax = fv(f, "dimMax").replace(/\s*%$/, ""); d.dimme = d.dimMin || d.dimMax ? `${d.dimMin || "0"}–${d.dimMax || "100"} %` : "";
+    d.dimKurve = fv(f, "dimKurve"); d.myk = fv(f, "myk"); if(p.relemodus) d.relemodus = fv(f, "relemodus"); d.strombrudd = fv(f, "strombrudd");
+  }
+  return d;
+}
+/* Velger for hva en inngang styrer: egne utganger først, så resten etter rom. */
+function styrVelger(valgt, egne){
+  let h = `<div class="pick">` + (egne.length ? `<div class="g">Egen utgang</div>` + egne.map(([id, navn]) => `<label class="it"><input type="checkbox" name="mal" value="${esc(id)}" ${valgt.includes(id) ? "checked" : ""}><span>${esc(navn)} <span class="note">Egen utgang</span></span></label>`).join("") : "");
+  const egneIds = egne.map(x => x[0]);
+  for(const rom of romListe()){
+    const r = enheter().filter(([id, e]) => romAv(e) === rom && isUtgang(e) && !egneIds.includes(id)); if(!r.length) continue;
+    h += `<div class="g">${esc(rom)}</div>` + r.map(([id, e]) => `<label class="it"><input type="checkbox" name="mal" value="${esc(id)}" ${valgt.includes(id) ? "checked" : ""}><span>${esc(e.navn)} <span class="tag">${esc(e.modell)}</span></span></label>`).join("");
+  }
+  return h + `</div>`;
+}
+function innFelter(v, egne){
+  const sc = `<option value="">Ingen scenario</option>` + scenarier().map(([sid, s]) => `<option value="${esc(sid)}">${esc(s.navn)}</option>`).join("");
+  const scSel = (n, val) => `<select name="${n}">${sc.replace(`value="${esc(val)}"`, `value="${esc(val)}" selected`)}</select>`;
+  return `<label>Funksjon</label>${radioKort("funksjon", FUNKSJONER, v.funksjon)}
+   ${naar("funksjon=styr", `<label>Knappinnstilling</label>${radioKort("knappinnst", KNAPPINNST, v.knappinnst || "Fjærbelastet")}`)}
+   ${naar("funksjon=styr|bevegelse|forrigling", fld("Styrer", styrVelger(v.mal, egne)))}
+   ${naar("funksjon=styr;knappinnst=Fjærbelastet", fld("Dimmehastighet", listeInp("hast", v.hast || "2 s", ["1 s", "2 s", "3 s", "4 s", "5 s"])) + fld("Dobbeltklikk – scenario", scSel("dobbel", v.dobbel)))}
+   ${naar("funksjon=scenario", fld("Scenario", scSel("scen", v.scen)))}
+   ${naar("funksjon=styr|bevegelse|scenario|forrigling", fld("Merknad", inp("merknad", v.merknad)))}`;
+}
+function lesInn(f){
+  const r = n => f.querySelector(`input[name="${n}"]:checked`)?.value || "";
+  return {funksjon: r("funksjon") || "ingen", knappinnst: r("knappinnst") || "Fjærbelastet", mal: [...f.querySelectorAll('input[name="mal"]:checked')].map(c => c.value), scen: fv(f, "scen"), hast: fv(f, "hast"), dobbel: fv(f, "dobbel"), merknad: fv(f, "merknad")};
+}
+/* Skriver en inngang som koblinger: én hovedkobling, og evt. én for dobbeltklikk. */
+async function lagreInngang(ids, n, v, fraId){
+  const {hoved, alle} = inngangK(ids, n);
+  const fra = hoved?.[1].fra || fraId || ids[0];
+  for(const [kid] of alle) if(kid !== hoved?.[0]) await slettDok("koblinger", kid);
+  if(v.funksjon === "ingen"){ if(hoved) await slettDok("koblinger", hoved[0]); return; }
+  const trykk = v.funksjon === "bevegelse" ? "Bevegelse" : v.funksjon === "forrigling" ? "Forrigling" : v.funksjon === "scenario" ? "Trykk" : v.knappinnst === "Strømbryter på/av" ? "Bryter på/av" : v.knappinnst === "Strømbryter standard" ? "Bryter (veksler)" : "Trykk";
+  const fjaer = v.funksjon === "styr" && v.knappinnst === "Fjærbelastet";
+  await settDok("koblinger", hoved?.[0] || newId("k"), {fra, knapp: "Inngang " + n, trykk, type: v.funksjon === "scenario" ? "scenario" : "enhet", mal: v.funksjon === "scenario" ? (v.scen ? [v.scen] : []) : v.mal, hast: fjaer ? v.hast : "", merknad: v.merknad, funksjon: v.funksjon, knappinnst: v.funksjon === "styr" ? v.knappinnst : ""});
+  if(fjaer && v.dobbel) await settDok("koblinger", newId("k"), {fra, knapp: "Inngang " + n, trykk: "2×", type: "scenario", mal: [v.dobbel], hast: "", merknad: ""});
+}
+
+/* ---------- enhetsside med faner (Utgang / Inngang 1 / Inngang 2 / Om enheten) ---------- */
+let modulFane = {};
+function modulHode(e, p){
+  const [mk] = modellFor(e.modell), b = bildeAv(mk);
+  return `<div class="mhode">${b ? `<img src="${b}" alt="">` : `<span class="ph">${esc(mk.slice(0, 3))}</span>`}<div><h2>${esc(mk)}</h2><div class="note">${e.sn ? "SN: " + esc(e.sn) : "Uten serienummer"} · ${esc(TYPENAVN[p.type] || "")}${p.kanaler > 1 ? ", " + p.kanaler + " utganger" : ""}</div></div></div>`;
+}
+const vrad = (k, v) => `<div class="vr"><span>${esc(k)}</span><b>${esc(v || "–")}</b></div>`;
+function utgVisning(id, p){
+  const e = D.enheter[id], v = utgInnst(e);
+  let h = vrad("Navn", e.navn) + vrad("Rom", romAv(e));
+  if(p.type === "rele") h += vrad("Last", v.last) + vrad("Tid for relévern", v.relevern) + (v.last === "Annet" ? vrad("Timer", v.timer || "Av") : "") + vrad("Etter strømbrudd", v.strombrudd);
+  if(p.type === "dimmer") h += vrad("Lyskilde", v.lyskilde);
+  if(p.type === "dali") h += vrad("Lyskilde", v.lyskilde) + vrad("Laveste dimmenivå", v.dimMin ? v.dimMin + " %" : "") + vrad("Høyeste dimmenivå", v.dimMax ? v.dimMax + " %" : "") + vrad("Kompatibilitetsmodus", v.kompat) + vrad("Myk aktivering/deaktivering", v.myk) + vrad("Etter strømbrudd", v.strombrudd);
+  if(p.type === "dimmer" || p.type === "led") h += vrad("Laveste dimmenivå", v.dimMin ? v.dimMin + " %" : "") + vrad("Høyeste dimmenivå", v.dimMax ? v.dimMax + " %" : "") + vrad("DIM-kurve", v.dimKurve) + vrad("Myk aktivering/deaktivering", v.myk) + (p.relemodus ? vrad("Relémodus", v.relemodus) : "") + vrad("Etter strømbrudd", v.strombrudd);
+  const rest = ryddAndre(e.andre);
+  return `<div class="vkort">${h}</div>${rest ? `<p class="note">${esc(rest)}</p>` : ""}${e.merknad ? `<p class="note">Merknad: ${esc(e.merknad)}</p>` : ""}
+   <div class="acts"><button class="btn pri" data-act="endreUtg" data-id="${esc(id)}">Endre utgang</button></div>`;
+}
+function innVisning(ids, n){
+  const v = inngangVerdi(ids, n);
+  let h = vrad("Funksjon", v.funksjon === "styr" ? "Belysning & uttak · " + v.knappinnst : FUNKSJONER.find(x => x[0] === v.funksjon)?.[1]);
+  if(["styr", "bevegelse", "forrigling"].includes(v.funksjon)) h += vrad("Styrer", v.mal.length ? v.mal.map(m => ids.includes(m) ? eNavn(m) + " (egen utgang)" : eNavn(m)).join(", ") : "Ingen enheter");
+  if(v.funksjon === "styr" && v.knappinnst === "Fjærbelastet") h += vrad("Dimmehastighet", v.hast) + vrad("Dobbeltklikk", v.dobbel ? sNavn(v.dobbel) : "Ingen scenario");
+  if(v.funksjon === "scenario") h += vrad("Scenario", v.scen ? sNavn(v.scen) : "");
+  return `<div class="vkort">${h}</div>${v.merknad ? `<p class="note">${esc(v.merknad)}</p>` : ""}<div class="acts"><button class="btn pri" data-act="endreInn" data-id="${esc(ids[0])}|${n}">Endre inngang ${n}</button></div>`;
+}
+function dModul(id, fane){
+  const e = D.enheter[id]; if(!e) return `<p>Enheten finnes ikke lenger.</p>`;
+  const p = profil(e.modell), ids = modul(id);
+  const faner = [...ids.map((oid, i) => ["u:" + oid, ids.length > 1 ? "Utgang " + (i + 1) : "Utgang"]), ...Array.from({length: p.innganger}, (_, i) => ["i:" + (i + 1), "Inngang " + (i + 1)]), ["om", "Om enheten"]];
+  const f = fane || modulFane[ids[0]] || "u:" + id; modulFane[ids[0]] = f;
+  let body = "";
+  if(f.startsWith("u:")) body = utgVisning(D.enheter[f.slice(2)] ? f.slice(2) : id, p);
+  else if(f.startsWith("i:")) body = innVisning(ids, Number(f.slice(2)));
+  else body = ids.map(oid => (ids.length > 1 ? `<h3 style="font-size:18px;color:var(--ink)">${esc(eNavn(oid))}</h3>` : "") + dEnhetInnhold(oid, true)).join("");
+  return modulHode(e, p) + `<div class="faner" role="tablist">${faner.map(([k, t]) => `<button role="tab" aria-selected="${k === f}" data-act="fane" data-id="${esc(id)}|${esc(k)}">${esc(t)}</button>`).join("")}</div>` + body;
+}
+function fUtgang(id){
+  const e = D.enheter[id], p = profil(e.modell), v = {...utgInnst(e), navn: e.navn, rom: e.rom, andre: ryddAndre(e.andre), merknad: e.merknad};
+  return `<h2>Endre utgang</h2><p class="note">${esc(e.modell)}${e.utgang ? " · " + esc(e.utgang) : ""}</p><form data-form="utg" data-id="${esc(id)}">${utgFelter(p, v)}
+   <div class="acts"><button class="btn pri">Lagre</button><button type="button" class="btn" data-open="e:${esc(id)}">Avbryt</button></div></form>`;
+}
+function fInngang(id, n){
+  const ids = modul(id), v = inngangVerdi(ids, n);
+  return `<h2>Inngang ${n}</h2><p class="note">${esc(modulNavn(ids))} · ${esc(D.enheter[id]?.modell || "")}</p><form data-form="inn" data-id="${esc(id)}|${n}">${innFelter(v, ids.map(i => [i, eNavn(i)]))}
+   <div class="acts"><button class="btn pri">Lagre</button><button type="button" class="btn" data-act="fane" data-id="${esc(id)}|i:${n}">Avbryt</button></div></form>`;
+}
+
+/* ---------- veiviser for ny enhet: modell → utgang(er) → inngang 1 → inngang 2 ---------- */
+let W = null;
+function wizSteg(){
+  const p = profil(W.modell), s = [{t: "modell", navn: "Modell"}];
+  if(["dimmer", "rele", "led", "dali"].includes(p.type)){
+    for(let i = 0; i < p.kanaler; i++) s.push({t: "utg", i, navn: p.kanaler > 1 ? "Utgang " + (i + 1) : "Utgang"});
+    for(let i = 1; i <= p.innganger; i++) s.push({t: "inn", i, navn: "Inngang " + i});
+  } else if(W.modell) s.push({t: "enkel", navn: "Navn og rom"});
+  return s;
+}
+function fNyEnhet(){
+  if(!W) W = {modell: "", sn: "", steg: 0, utg: [], inn: []};
+  const steg = wizSteg(), st = steg[W.steg] || steg[0], p = profil(W.modell);
+  const prog = `<div class="prog">${steg.map((x, i) => `<span class="${i === W.steg ? "naa" : i < W.steg ? "ferdig" : ""}">${esc(x.navn)}</span>`).join("")}</div>`;
+  let h = "";
+  if(st.t === "modell"){
+    const grupper = {}; for(const [k, pr] of Object.entries(PROFILER)) (grupper[pr.gruppe] = grupper[pr.gruppe] || []).push(k);
+    for(const k of Object.keys(D.modeller)) if(!PROFILER[k]) (grupper["Andre"] = grupper["Andre"] || []).push(k);
+    h = `<p class="note" style="margin-top:0">Velg pillen eller enheten du legger til. Valgene videre tilpasses modellen.</p>` + Object.entries(grupper).map(([g, ks]) => `<div class="g2">${esc(g)}</div><div class="mvalg">${ks.map(k => { const b = bildeAv(k), pr = PROFILER[k];
+      return `<label class="mv"><input type="radio" name="modell" value="${esc(k)}" ${k === modellKode(W.modell) ? "checked" : ""}>${b ? `<img src="${b}" alt="">` : `<span class="ph">${esc(k.slice(0, 3))}</span>`}<b>${esc(k)}</b><small>${esc(D.modeller[k]?.navn || (pr ? TYPENAVN[pr.type] || "" : ""))}${pr?.kanaler > 1 ? " · 2 utganger" : ""}</small></label>`; }).join("")}</div>`).join("")
+      + fld("Annen modell (skriv inn)", inp("annen", PROFILER[modellKode(W.modell)] || D.modeller[modellKode(W.modell)] ? "" : W.modell, 'placeholder="f.eks. OUT-01"')) + fld("Serienummer", inp("sn", W.sn, 'inputmode="numeric"'));
+  } else if(st.t === "utg"){
+    const v = W.utg[st.i] || {navn: "", rom: W.utg[0]?.rom || romFilter || ""};
+    h = utgFelter(p, v, p.kanaler > 1 ? `Utgang ${st.i + 1} av ${p.kanaler}. Begge utgangene har de samme valgene.` : "");
+  } else if(st.t === "inn"){
+    const egne = Array.from({length: p.kanaler}, (_, i) => ["__u" + i, W.utg[i]?.navn || "Utgang " + (i + 1)]);
+    h = innFelter(W.inn[st.i - 1] || {funksjon: "ingen", knappinnst: "Fjærbelastet", mal: [], hast: "2 s"}, egne);
+  } else if(st.t === "enkel"){
+    const v = W.enkel || {};
+    h = fld("Navn", inp("navn", v.navn, "required")) + fld("Rom", inp("rom", v.rom || romFilter, 'list="romliste" required')) + `<datalist id="romliste">${romListe().filter(r => r !== "Uten rom").map(r => `<option>${esc(r)}</option>`).join("")}</datalist>` + fld("Merknad", `<textarea name="merknad">${esc(v.merknad || "")}</textarea>`)
+      + `<p class="note">Hva knappene gjør, legger du inn etterpå med «+ Kobling» på enheten.</p>`;
+  }
+  const sist = W.steg === steg.length - 1 && W.steg > 0;
+  return `<h2>Ny enhet${W.modell && W.steg > 0 ? " · " + esc(modellKode(W.modell)) : ""}</h2>${prog}<h3 style="margin-top:6px">${esc(st.navn)}</h3>
+   <form data-form="wiz">${h}<div class="acts"><button class="btn pri">${sist ? "Lagre enheten" : "Neste"}</button>${W.steg > 0 ? `<button type="button" class="btn" data-act="wizTilbake">Tilbake</button>` : ""}<button type="button" class="btn" data-act="wizAvbryt">Avbryt</button></div></form>`;
+}
+function wizLes(f){
+  const st = wizSteg()[W.steg], p = profil(W.modell);
+  if(st.t === "modell"){ const valgt = f.querySelector('input[name="modell"]:checked')?.value || ""; const annen = fv(f, "annen").toUpperCase(); const ny = annen || valgt; if(modellKode(ny) !== modellKode(W.modell)){ W.utg = []; W.inn = []; } W.modell = ny; W.sn = fv(f, "sn"); }
+  if(st.t === "utg") W.utg[st.i] = lesUtg(f, p);
+  if(st.t === "inn") W.inn[st.i - 1] = lesInn(f);
+  if(st.t === "enkel") W.enkel = {navn: fv(f, "navn"), rom: fv(f, "rom"), merknad: fv(f, "merknad")};
+}
+async function wizLagre(){
+  const p = profil(W.modell), sn = W.sn;
+  if(!["dimmer", "rele", "led", "dali"].includes(p.type)){
+    const id = newId("e"); await settDok("enheter", id, {kategori: PROFILER[modellKode(W.modell)]?.kategori || "utgang", modell: W.modell, sn, utgang: "", ...W.enkel});
+    W = null; vis(() => dEnhet(id)); toast("Enheten er lagt til"); return;
+  }
+  const ids = [];
+  for(let i = 0; i < p.kanaler; i++){ const id = newId("e"); ids.push(id); await settDok("enheter", id, {kategori: "utgang", modell: W.modell, sn, utgang: p.kanaler > 1 ? "utg. " + (i + 1) : "", timer: "", ...W.utg[i]}); }
+  const bytt = m => m.startsWith("__u") ? ids[Number(m.slice(3))] : m;
+  for(let n = 1; n <= p.innganger; n++){ const v = W.inn[n - 1]; if(v && v.funksjon !== "ingen") await lagreInngang(ids, n, {...v, mal: v.mal.map(bytt)}, ids[0]); }
+  W = null; modulFane[ids[0]] = "u:" + ids[0]; vis(() => dModul(ids[0])); toast(p.kanaler > 1 ? "Pillen er lagt til med to utganger" : "Pillen er lagt til");
+}
+
 /* ---------- lagring av skjemaer ---------- */
 const fv = (f, n) => (f.elements[n]?.value || "").trim();
 const plukk = f => [...f.querySelectorAll(`.pick input[type=checkbox]:checked`)].map(c => c.value);
@@ -555,9 +873,23 @@ async function lagreSkjema(f){
     if(t === "m"){
       const kode = modellKode(fv(f, "kode")); if(!kode){ toast("Skriv inn modellkode"); return; }
       const old = D.modeller[id0 || kode] || {};
-      const d = {...old, navn: fv(f, "navn"), merknad: fv(f, "merknad"), objekter: fv(f, "objekter")}; for(const [n] of DOKS) d[n] = fv(f, n);
+      const d = {...old, navn: fv(f, "navn"), merknad: fv(f, "merknad"), objekter: fv(f, "objekter"), innganger: fv(f, "innganger")}; for(const [n] of DOKS) d[n] = fv(f, n);
       await settDok("modeller", kode, d); if(id0 && id0 !== kode && D.modeller[id0]) await slettDok("modeller", id0);
       vis(() => dModell(kode)); toast("Lagret"); return;
+    }
+    if(t === "wiz"){
+      wizLes(f); if(!W.modell){ toast("Velg en modell"); return; }
+      const steg = wizSteg();
+      if(W.steg < steg.length - 1){ W.steg++; vis(() => fNyEnhet()); aapen = null; $("#sheet").scrollTop = 0; return; }
+      await wizLagre(); return;
+    }
+    if(t === "utg"){
+      const e = D.enheter[id0], p = profil(e.modell); await settDok("enheter", id0, {...e, ...lesUtg(f, p)});
+      vis(() => dModul(id0, "u:" + id0)); toast("Utgangen er lagret"); return;
+    }
+    if(t === "inn"){
+      const [eid, n] = id0.split("|"); await lagreInngang(modul(eid), Number(n), lesInn(f), eid);
+      vis(() => dModul(eid, "i:" + n)); toast(`Inngang ${n} er lagret`); return;
     }
     if(t === "e"){
       const id = id0 || newId("e"); const old = D.enheter[id] || {};
@@ -608,8 +940,8 @@ function bygg(){
   const mx = [{Rom: "", Utgang: "Startes av", Modell: "", ...Object.fromEntries(sc.map(([sid, s]) => [s.navn, [...utlosTekst(s), ...startesAv(sid).map(x => x.txt)].join("\n")]))},
     ...ut.map(([id, e]) => ({Rom: romAv(e), Utgang: e.navn, Modell: e.modell, ...Object.fromEntries(sc.map(([, s]) => [s.navn, s.innhold?.[id] ?? ""]))}))];
   add("Scenario-matrise", mx);
-  add("Enheter", enheter().map(([id, e]) => ({ID: id, Kategori: e.kategori, Rom: e.rom, Navn: e.navn, Modell: e.modell, "Serienr.": e.sn, Utgang: e.utgang, "Lyskilde / last": e.lyskilde, "Dimmeområde": e.dimme, "Myk": e.myk, "Etter strømbrudd": e.strombrudd, Timer: e.timer, "Andre innstillinger": e.andre, Merknad: e.merknad, Historikk: (e.historikk || []).map(h => `${h.dato}: ${h.fra} → ${h.til} ${h.notat || ""}`.trim()).join("\n")})));
-  add("Koblinger", Object.entries(D.koblinger).sort((a, b) => enhetSort([a[1].fra, D.enheter[a[1].fra] || {}], [b[1].fra, D.enheter[b[1].fra] || {}])).map(([id, k]) => ({ID: id, "Fra (ID)": k.fra, Fra: eFull(k.fra), Knapp: k.knapp, Trykk: k.trykk, Type: k.type, "Mål (ID-er)": malListe(k).join(", "), "Mål": k.type === "scenario" ? malListe(k).map(sNavn).join(", ") : malListe(k).map(eNavn).join(", "), Dimmehastighet: k.hast, Merknad: k.merknad})));
+  add("Enheter", enheter().map(([id, e]) => ({ID: id, Kategori: e.kategori, Rom: e.rom, Navn: e.navn, Modell: e.modell, "Serienr.": e.sn, Utgang: e.utgang, "Lyskilde / last": e.lyskilde, "Dimmeområde": e.dimme, "Myk": e.myk, "Etter strømbrudd": e.strombrudd, Timer: e.timer, "Andre innstillinger": e.andre, Last: e.last, "Lyskilde (type)": e.lyskildeType, "Laveste dimmenivå": e.dimMin, "Høyeste dimmenivå": e.dimMax, "DIM-kurve": e.dimKurve, "Relévern": e.relevern, "Relémodus": e.relemodus, Kompatibilitetsmodus: e.kompat, Merknad: e.merknad, Historikk: (e.historikk || []).map(h => `${h.dato}: ${h.fra} → ${h.til} ${h.notat || ""}`.trim()).join("\n")})));
+  add("Koblinger", Object.entries(D.koblinger).sort((a, b) => enhetSort([a[1].fra, D.enheter[a[1].fra] || {}], [b[1].fra, D.enheter[b[1].fra] || {}])).map(([id, k]) => ({ID: id, "Fra (ID)": k.fra, Fra: eFull(k.fra), Knapp: k.knapp, Trykk: k.trykk, Type: k.type, "Mål (ID-er)": malListe(k).join(", "), "Mål": k.type === "scenario" ? malListe(k).map(sNavn).join(", ") : malListe(k).map(eNavn).join(", "), Dimmehastighet: k.hast, Merknad: k.merknad, Funksjon: k.funksjon || "", Knappinnstilling: k.knappinnst || ""})));
   add("Scenarier", sc.map(([id, s]) => ({ID: id, Navn: s.navn, Farge: s.farge, Skjult: s.skjult ? "Ja" : "Nei", "Utløses også av": s.utlosesAv, Merknad: s.merknad, "Rekkefølge": s.rekkefolge})));
   add("Scenarioinnhold", sc.flatMap(([sid, s]) => Object.entries(s.innhold || {}).map(([eid, v]) => ({"Scenario-ID": sid, Scenario: s.navn, "Enhet-ID": eid, Enhet: eNavn(eid), "Nivå": v}))));
   add("Automatikk", Object.entries(D.automatikk).map(([id, a]) => ({ID: id, Type: a.type, Navn: a.navn, Status: a.status, "Enheter (ID-er)": (a.enheter || []).join(", "), Enheter: (a.enheter || []).map(eNavn).join(", "), "Slår på": a.paa, "Nivå": a.niva, "Slår av": a.av, "Når": a.naar, Merknad: a.merknad})));
@@ -634,8 +966,8 @@ async function importer(file){
   if(!E){ toast("Fant ikke arket «Enheter» i filen"); return; }
   const N = {enheter:{}, koblinger:{}, scenarier:{}, automatikk:{}};
   for(const r of E){ const id = s(r.ID) || newId("e"); const old = D.enheter[id] || {};
-    N.enheter[id] = {kategori: s(r.Kategori) || "utgang", rom: s(r.Rom), navn: s(r.Navn), modell: s(r.Modell), sn: s(r["Serienr."]), utgang: s(r.Utgang), lyskilde: s(r["Lyskilde / last"]), dimme: s(r["Dimmeområde"]), myk: s(r.Myk), strombrudd: s(r["Etter strømbrudd"]), timer: s(r.Timer), andre: s(r["Andre innstillinger"]), merknad: s(r.Merknad), ...(old.historikk ? {historikk: old.historikk} : {})}; }
-  for(const r of K || []){ const id = s(r.ID) || newId("k"); N.koblinger[id] = {fra: s(r["Fra (ID)"]), knapp: s(r.Knapp), trykk: s(r.Trykk), type: s(r.Type) || "enhet", mal: ids(r["Mål (ID-er)"]), hast: s(r.Dimmehastighet), merknad: s(r.Merknad)}; }
+    N.enheter[id] = {kategori: s(r.Kategori) || "utgang", rom: s(r.Rom), navn: s(r.Navn), modell: s(r.Modell), sn: s(r["Serienr."]), utgang: s(r.Utgang), lyskilde: s(r["Lyskilde / last"]), dimme: s(r["Dimmeområde"]), myk: s(r.Myk), strombrudd: s(r["Etter strømbrudd"]), timer: s(r.Timer), andre: s(r["Andre innstillinger"]), merknad: s(r.Merknad), ...Object.fromEntries([["last", "Last"], ["lyskildeType", "Lyskilde (type)"], ["dimMin", "Laveste dimmenivå"], ["dimMax", "Høyeste dimmenivå"], ["dimKurve", "DIM-kurve"], ["relevern", "Relévern"], ["relemodus", "Relémodus"], ["kompat", "Kompatibilitetsmodus"]].filter(([, c]) => s(r[c]) !== "").map(([f, c]) => [f, s(r[c])])), ...(old.historikk ? {historikk: old.historikk} : {})}; }
+  for(const r of K || []){ const id = s(r.ID) || newId("k"); N.koblinger[id] = {fra: s(r["Fra (ID)"]), knapp: s(r.Knapp), trykk: s(r.Trykk), type: s(r.Type) || "enhet", mal: ids(r["Mål (ID-er)"]), hast: s(r.Dimmehastighet), merknad: s(r.Merknad), ...(s(r.Funksjon) ? {funksjon: s(r.Funksjon)} : {}), ...(s(r.Knappinnstilling) ? {knappinnst: s(r.Knappinnstilling)} : {})}; }
   (S || []).forEach((r, i) => { const id = s(r.ID) || newId("s"); N.scenarier[id] = {navn: s(r.Navn), farge: s(r.Farge) || "Blå", skjult: /^(ja|true|1)$/i.test(s(r.Skjult)), utlosesAv: s(r["Utløses også av"]), merknad: s(r.Merknad), rekkefolge: Number(r["Rekkefølge"]) || i, innhold: {}}; });
   for(const r of SI || []){ const sc = N.scenarier[s(r["Scenario-ID"])]; if(sc && s(r["Enhet-ID"])) sc.innhold[s(r["Enhet-ID"])] = s(r["Nivå"]) || "På"; }
   for(const r of A || []){ const id = s(r.ID) || newId("a"); N.automatikk[id] = {type: s(r.Type), navn: s(r.Navn), status: s(r.Status), enheter: ids(r["Enheter (ID-er)"]), paa: s(r["Slår på"]), niva: s(r["Nivå"]), av: s(r["Slår av"]), naar: s(r["Når"]), merknad: s(r.Merknad)}; }
@@ -658,7 +990,13 @@ document.addEventListener("click", async ev => {
   if(t.dataset.open){ const [k, id] = [t.dataset.open.slice(0, 1), t.dataset.open.slice(2)]; vis(() => k === "e" ? dEnhet(id) : k === "s" ? dScenario(id) : k === "m" ? dModell(id) : dAuto(id)); $("#sheet").scrollTop = 0; return; }
   if(t.dataset.edit){ const [k, id] = [t.dataset.edit.slice(0, 1), t.dataset.edit.slice(2)]; const f = {e: fEnhet, k: fKobling, s: fScenario, a: fAuto}[k]; aapen = null; vis(() => f(id)); aapen = null; return; }
   const a = t.dataset.act, id = t.dataset.id;
-  if(a === "nyEnhet"){ vis(() => fEnhet()); aapen = null; }
+  if(a === "nyEnhet"){ W = null; vis(() => fNyEnhet()); aapen = null; }
+  else if(a === "wizTilbake"){ const f = $("#sheet form"); if(f) wizLes(f); W.steg = Math.max(0, W.steg - 1); vis(() => fNyEnhet()); aapen = null; $("#sheet").scrollTop = 0; }
+  else if(a === "wizAvbryt"){ W = null; lukk(); }
+  else if(a === "fane"){ const i = id.indexOf("|"); const eid = id.slice(0, i), fk = id.slice(i + 1); vis(() => dModul(eid, fk)); }
+  else if(a === "endreUtg"){ vis(() => fUtgang(id)); aapen = null; }
+  else if(a === "endreInn"){ const [eid, n] = id.split("|"); vis(() => fInngang(eid, Number(n))); aapen = null; }
+  else if(a === "brytVis"){ brytVis = id; planlegg(); }
   else if(a === "nyttScenario"){ vis(() => fScenario()); aapen = null; }
   else if(a === "nyKobling"){ vis(() => fKobling(null, t.dataset.fra)); aapen = null; }
   else if(a === "nyAuto"){ vis(() => fAuto()); aapen = null; }
@@ -683,6 +1021,7 @@ document.addEventListener("click", async ev => {
 });
 document.addEventListener("submit", ev => { ev.preventDefault(); lagreSkjema(ev.target); });
 document.addEventListener("change", ev => {
+  if(ev.target.closest("#sheet form")) oppdaterVilkaar($("#sheet"));
   if(ev.target.matches("[data-toggle]")){ const f = ev.target.form; f.querySelectorAll("[data-show]").forEach(d => d.hidden = d.dataset.show !== ev.target.value); }
   if(ev.target.matches(".pick input.lv") && ev.target.value){ ev.target.closest(".it").querySelector("input[type=checkbox]").checked = true; }
 });
