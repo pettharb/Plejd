@@ -197,6 +197,7 @@ const toast = (t, ms = 3500) => { const e = $("#toast"); e.textContent = t; e.st
 
 /* ---------- lagring: Claude-database eller nettleseren ---------- */
 const LKEY = "plejd-oversikt-v1";
+const APPVERSJON = "2026-12-11 b";
 function lagreLokalt(){ try{ localStorage.setItem(LKEY, JSON.stringify(RAW)); }catch(e){ toast("Kunne ikke lagre i nettleseren"); } }
 async function settDok(col, id, data){
   if(ANL.includes(col)) data = {...data, anlegg: data.anlegg || (RAW[col][id] ? anleggAv(RAW[col][id]) : aktiv)};
@@ -214,7 +215,7 @@ function startLokalt(){
   avled();
   $("#status").textContent = "Lagres i denne nettleseren";
   /* Installerbar app (GitHub Pages o.l.): virker også uten nett */
-  try{ if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {}); }catch(e){}
+  try{ if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}); }catch(e){}
   planlegg();
 }
 async function start(){
@@ -476,6 +477,7 @@ function vMer(){
   <div class="acts"><button class="btn pri" data-act="eksport">Eksporter til Excel</button><button class="btn" data-act="import">Importer fra Excel</button><button class="btn" data-act="plejdImport">Importer fra Plejd</button></div>
   <p class="note">«Importer fra Plejd» leser filene som «Hent Plejd-anlegg» lager (én per anlegg). Velg gjerne flere: hver fil havner i sitt anlegg. Du ser hva som endres før noe lagres.${OPP().plejdImportert ? " Sist importert " + esc(OPP().plejdImportert) + "." : ""}</p>
   <p class="note">Eksporten har ark for oppslag og scenario-matrise å lese i, og ark med ID-er som appen kan lese inn igjen. Rediger gjerne i Excel og importer tilbake. Import erstatter alt som er lagret nå.</p>
+  <p class="note">Appversjon ${APPVERSJON}</p>
   <h2 style="font-size:20px;margin:28px 0 8px">Lagring</h2>
   <p class="note">${mode === "db" ? "Dataene ligger i databasen til denne Claude-siden og er de samme på alle enhetene dine." : "Dataene ligger i denne nettleseren. Flytt dem mellom enheter med eksport og import."}</p>
   <h2 style="font-size:20px;margin:28px 0 8px">Modeller i anlegget</h2>
