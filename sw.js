@@ -1,5 +1,5 @@
 // Plejd-oversikt: lagrer appen lokalt så den åpner uten nett. Øk versjonen når index.html endres.
-const CACHE = "plejd-oversikt-v3";
+const CACHE = "plejd-oversikt-v5";
 const FILER = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
   "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILER)).then(() => self.skipWaiting())); });

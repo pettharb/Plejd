@@ -51,6 +51,8 @@ main{max-width:1240px;margin:auto;padding:16px max(4vw,14px) 110px}
 /* Plejd-blått toppfelt */
 header{background:var(--plejd);border-bottom:0;color:#fff}
 .top h1 small{color:#fff;opacity:.85}
+.anv{margin-left:8px;border:0;border-radius:99px;background:rgba(255,255,255,.22);color:#fff;font:600 14px Inter,sans-serif;padding:5px 12px;min-height:32px;cursor:pointer;vertical-align:middle;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anv:hover{background:rgba(255,255,255,.34)}
 #status{color:#fff;opacity:.9}
 #q{background:#fff;border-color:transparent;color:#152024}
 #q::placeholder{color:#5b6b70}
@@ -62,7 +64,7 @@ header{background:var(--plejd);border-bottom:0;color:#fff}
 </style>
 <header>
  <div class="top">
-  <h1>Plejd<small id="hjem"></small></h1>
+  <h1>Plejd<button id="hjem" class="anv" data-act="anlegg" aria-label="Velg anlegg"></button></h1>
   <input id="q" type="search" placeholder="Søk etter enhet, scenario, modell …" aria-label="Søk">
   <nav class="tabs" id="tabs">
    <a href="#enheter">Enheter</a><a href="#scenarier">Scenarier</a><a href="#brytere">Brytere</a><a href="#automatikk">Automatikk</a><a href="#mer">Mer</a>
@@ -160,13 +162,29 @@ form textarea{min-height:70px}
 </style>
 <div id="panel" aria-hidden="true"><div class="shade" data-close></div><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
 <div id="toast" role="status"></div>
-<input type="file" id="fil" accept=".xlsx" hidden><input type="file" id="bildefil" accept="image/*" hidden>
+<input type="file" id="fil" accept=".xlsx" hidden><input type="file" id="plejdfil" accept=".json,application/json" multiple hidden><input type="file" id="bildefil" accept="image/*" hidden>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
-const COLS = ["enheter", "koblinger", "scenarier", "automatikk", "meta", "modeller"];
-const D = {enheter:{}, koblinger:{}, scenarier:{}, automatikk:{}, meta:{}, modeller:{}};
+const COLS = ["enheter", "koblinger", "scenarier", "automatikk", "meta", "modeller", "anlegg"];
+/* Flere anlegg: RAW har alt, D er utsnittet for anlegget som er valgt. Modeller (lenker, bilder) er felles. */
+const ANL = ["enheter", "koblinger", "scenarier", "automatikk"];
+const RAW = {enheter:{}, koblinger:{}, scenarier:{}, automatikk:{}, meta:{}, modeller:{}, anlegg:{}};
+const D = {enheter:{}, koblinger:{}, scenarier:{}, automatikk:{}, meta:{}, modeller:{}, anlegg:{}};
+const AKEY = "plejd-aktivt-anlegg";
+let aktiv = (() => { try{ return localStorage.getItem(AKEY) || "hoved"; }catch(e){ return "hoved"; } })();
+const anleggAv = d => d?.anlegg || "hoved";
+function avled(){ for(const c of COLS) D[c] = ANL.includes(c) ? Object.fromEntries(Object.entries(RAW[c]).filter(([, d]) => anleggAv(d) === aktiv)) : RAW[c]; }
+function oppFor(id){ const a = id === "hoved" ? {...(RAW.meta.oppsett || {}), ...(RAW.anlegg.hoved || {})} : (RAW.anlegg[id] || {}); return {...a, navn: a.navn || a.hjem || (id === "hoved" ? "Mitt anlegg" : "Uten navn")}; }
+const OPP = () => oppFor(aktiv);
+async function settOpp(patch, id = aktiv){ const gml = id === "hoved" ? {...(RAW.meta.oppsett || {}), ...(RAW.anlegg.hoved || {})} : (RAW.anlegg[id] || {}); await settDok("anlegg", id, {...gml, ...patch}); }
+function anleggListe(){
+  const ids = new Set(Object.keys(RAW.anlegg)); for(const c of ANL) for(const d of Object.values(RAW[c])) ids.add(anleggAv(d));
+  if(!ids.size) ids.add("hoved");
+  return [...ids].map(id => [id, oppFor(id)]).sort((a, b) => a[0] === "hoved" ? -1 : b[0] === "hoved" ? 1 : a[1].navn.localeCompare(b[1].navn, "no"));
+}
+function byttAnlegg(id){ aktiv = id; try{ localStorage.setItem(AKEY, id); }catch(e){} romFilter = ""; q = ""; const s = $("#q"); if(s) s.value = ""; avled(); planlegg(); }
 const ROMREKKE = ["Arbeidslys ute","Utendørs","VF","Kjellerstue","Stue","Kjøkken","Furtebua","Soverom","Teknisk rom","Matbod","Erik soverom","Vaskerom","Balkong"];
 const TRYKK = ["Bryter (veksler)","Forrigling","Opp/ned","Opp","Ned","2× opp","2× ned","Trykk","2×","Klikk og drei","Bryter på/av","Bevegelse"];
 const KNAPPER = ["Venstre","Høyre","Knapp","Dreieknapp","Inngang 1","Inngang 2","Vri-inngang","Skjermknapp","Inngang","Sensor"];
@@ -179,18 +197,21 @@ const toast = (t, ms = 3500) => { const e = $("#toast"); e.textContent = t; e.st
 
 /* ---------- lagring: Claude-database eller nettleseren ---------- */
 const LKEY = "plejd-oversikt-v1";
-function lagreLokalt(){ try{ localStorage.setItem(LKEY, JSON.stringify(D)); }catch(e){ toast("Kunne ikke lagre i nettleseren"); } }
+function lagreLokalt(){ try{ localStorage.setItem(LKEY, JSON.stringify(RAW)); }catch(e){ toast("Kunne ikke lagre i nettleseren"); } }
 async function settDok(col, id, data){
-  D[col][id] = data; planlegg();
+  if(ANL.includes(col)) data = {...data, anlegg: data.anlegg || (RAW[col][id] ? anleggAv(RAW[col][id]) : aktiv)};
+  RAW[col][id] = data; avled(); planlegg();
   if(mode === "db") await db.collection(col).doc(id).set(data); else lagreLokalt();
 }
 async function slettDok(col, id){
-  delete D[col][id]; planlegg();
+  delete RAW[col][id]; avled(); planlegg();
   if(mode === "db") await db.collection(col).doc(id).delete(); else lagreLokalt();
 }
 function startLokalt(){
   mode = "lokal";
-  try{ const s = JSON.parse(localStorage.getItem(LKEY) || "null"); if(s) for(const c of COLS) D[c] = s[c] || {}; }catch(e){}
+  try{ const s = JSON.parse(localStorage.getItem(LKEY) || "null"); if(s) for(const c of COLS) RAW[c] = s[c] || {}; }catch(e){}
+  if(!anleggListe().some(([id]) => id === aktiv)) aktiv = anleggListe()[0][0];
+  avled();
   $("#status").textContent = "Lagres i denne nettleseren";
   /* Installerbar app (GitHub Pages o.l.): virker også uten nett */
   try{ if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {}); }catch(e){}
@@ -207,7 +228,7 @@ async function start(){
   const timer = setTimeout(() => { $("#status").textContent = "Får ikke kontakt med databasen ennå"; }, 10000);
   for(const c of COLS){
     db.collection(c).onSnapshot(snap => {
-      const o = {}; for(const d of snap.docs) o[d.id] = d.data(); D[c] = o;
+      const o = {}; for(const d of snap.docs) o[d.id] = d.data(); RAW[c] = o; avled();
       if(!snap.metadata.fromCache && ++svart >= COLS.length){ clearTimeout(timer); $("#status").textContent = "Lagret i Claude"; }
       planlegg();
     }, e => { clearTimeout(timer); $("#status").textContent = "Databasefeil: " + e.code; });
@@ -253,7 +274,7 @@ function planlegg(){ cancelAnimationFrame(pl); pl = requestAnimationFrame(render
 function render(){
   const hash = (location.hash || "#enheter").slice(1);
   document.querySelectorAll("#tabs a").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + hash));
-  $("#hjem").textContent = D.meta.oppsett?.hjem ? "· " + D.meta.oppsett.hjem : "";
+  $("#hjem").textContent = OPP().navn + " ▾";
   const v = {enheter: vEnheter, scenarier: vScenarier, brytere: vBrytere, automatikk: vAuto, mer: vMer}[hash] || vEnheter;
   $("#view").innerHTML = v();
   if(document.getElementById("panel").classList.contains("open") && aapen) vis(aapen);
@@ -348,11 +369,13 @@ function vAuto(){
   return html + `</div>`;
 }
 /* Fysiske enheter: utganger med samme serienummer er én modul (f.eks. REL-02 og DIM-02 med to kanaler). «× 3» i modellnavnet teller som tre. */
+/* Samme fysiske pille: samme Plejd-enhet (fra import) eller samme serienummer */
+function modulNokkel(id, e){ const pid = String(e.plejdId || "").split(":")[0]; return pid ? "pl:" + pid : e.sn ? "sn:" + e.sn : "id:" + id; }
 function modellAntall(){
   const ant = {}, sett = {};
   for(const [id, e] of Object.entries(D.enheter)) if(e.modell){
     const k = modellFor(e.modell)[0], n = Number((String(e.modell).match(/[×x]\s*(\d+)/) || [])[1]) || 1;
-    const nokkel = e.sn ? "sn:" + e.sn : "id:" + id; sett[k] = sett[k] || new Set();
+    const nokkel = modulNokkel(id, e); sett[k] = sett[k] || new Set();
     if(!sett[k].has(nokkel)){ sett[k].add(nokkel); ant[k] = (ant[k] || 0) + n; }
   }
   return ant;
@@ -400,7 +423,7 @@ const erGruppe = m => /gruppe|[×x]\s*\d+/i.test(String(m || ""));
 const erTradlos = e => e.kategori === "bryter" || e.kategori === "sensor";
 function kapasitet(){
   const mod = {};
-  for(const [id, e] of Object.entries(D.enheter)){ const k = e.sn ? "sn:" + e.sn : "id:" + id; (mod[k] = mod[k] || []).push([id, e]); }
+  for(const [id, e] of Object.entries(D.enheter)){ const k = modulNokkel(id, e); (mod[k] = mod[k] || []).push([id, e]); }
   const rader = {}; let sum = 0;
   for(const liste of Object.values(mod)){
     const [, e0] = liste[0], mk = e0.modell ? modellFor(e0.modell)[0] : "Uten modell", md = D.modeller[mk];
@@ -412,8 +435,8 @@ function kapasitet(){
     const r = rader[mk] = rader[mk] || {fysiske: 0, styrte: 0, objekter: 0, regel};
     r.fysiske += n; r.styrte += liste.filter(([, e]) => isUtgang(e)).length; r.objekter += obj; sum += obj;
   }
-  const rom = romListe().filter(r => r !== "Uten rom").length; sum += rom;
-  return {rader, rom, sum, maks: Number(D.meta.oppsett?.maksObjekter) || 240};
+  const rom = new Set([...romListe().filter(r => r !== "Uten rom"), ...(OPP().plejdRom || [])]).size; sum += rom;
+  return {rader, rom, sum, maks: Number(OPP().maksObjekter) || 240};
 }
 function kapasitetHtml(){
   const {rader, sum, maks} = kapasitet(), R = Object.values(rader);
@@ -436,11 +459,22 @@ function kapasitetDetaljer(){
 }
 let kapÅpen = false;
 document.addEventListener("toggle", ev => { if(ev.target.matches?.(".kdet")) kapÅpen = ev.target.open; }, true);
+function fAnlegg(){
+  const l = anleggListe();
+  return `<h2>Anlegg</h2><p class="note">Velg hvilket anlegg du vil se. Modeller, dokumentlenker og bilder er felles for alle.</p>
+   <div class="list">${l.map(([id, o]) => { const n = Object.values(RAW.enheter).filter(d => anleggAv(d) === id).length, s = Object.values(RAW.scenarier).filter(d => anleggAv(d) === id).length;
+     return `<button class="row mkort" data-act="byttAnlegg" data-id="${esc(id)}"${id === aktiv ? ' aria-current="true"' : ""}><span class="ph">${esc(o.navn.slice(0, 3))}</span><span><b>${esc(o.navn)}</b><span class="sub">${n} enheter · ${s} scenarier${o.plejdImportert ? " · importert " + esc(o.plejdImportert) : ""}</span></span><span class="lvl">${id === aktiv ? "Valgt" : ""}</span></button>`; }).join("")}</div>
+   <div class="acts"><button class="btn pri" data-act="plejdImport">Importer fra Plejd</button></div>
+   <p class="note">Velg én eller flere anleggsfiler. Hver fil legges i sitt anlegg: et anlegg du har fra før oppdateres, et nytt blir opprettet.</p>
+   <h3>Nytt tomt anlegg</h3><form data-form="nyttAnlegg" class="bar"><input name="navn" placeholder="Navn, f.eks. Hytta" style="max-width:240px" required><button class="btn">Opprett</button></form>
+   ${l.length > 1 ? `<h3>Slett anlegg</h3><p class="note">Sletter «${esc(OPP().navn)}» med alle enheter, koblinger, scenarier og automatikk.</p><div class="acts"><button class="btn dan" data-act="slettAnlegg" data-id="${esc(aktiv)}">Slett ${esc(OPP().navn)}</button></div>` : ""}`;
+}
 function vMer(){
   const n = c => Object.keys(D[c]).length;
   return kapasitetHtml() + `<h2 style="font-size:24px;margin:34px 0 12px">Eksport og import</h2>
   <p>${n("enheter")} rader i enhetslista · ${n("koblinger")} koblinger · ${n("scenarier")} scenarier · ${n("automatikk")} automatikk</p>
-  <div class="acts"><button class="btn pri" data-act="eksport">Eksporter til Excel</button><button class="btn" data-act="import">Importer fra Excel</button></div>
+  <div class="acts"><button class="btn pri" data-act="eksport">Eksporter til Excel</button><button class="btn" data-act="import">Importer fra Excel</button><button class="btn" data-act="plejdImport">Importer fra Plejd</button></div>
+  <p class="note">«Importer fra Plejd» leser filene som «Hent Plejd-anlegg» lager (én per anlegg). Velg gjerne flere: hver fil havner i sitt anlegg. Du ser hva som endres før noe lagres.${OPP().plejdImportert ? " Sist importert " + esc(OPP().plejdImportert) + "." : ""}</p>
   <p class="note">Eksporten har ark for oppslag og scenario-matrise å lese i, og ark med ID-er som appen kan lese inn igjen. Rediger gjerne i Excel og importer tilbake. Import erstatter alt som er lagret nå.</p>
   <h2 style="font-size:20px;margin:28px 0 8px">Lagring</h2>
   <p class="note">${mode === "db" ? "Dataene ligger i databasen til denne Claude-siden og er de samme på alle enhetene dine." : "Dataene ligger i denne nettleseren. Flytt dem mellom enheter med eksport og import."}</p>
@@ -448,8 +482,8 @@ function vMer(){
   <p class="note">Trykk på en modell for bilde, dokumenter og hvilke enheter som bruker den.</p>
   <div class="bar"><button class="btn" data-act="modell" data-id="">+ Ny modell</button></div>
   <div class="list">${modellRader()}</div>
-  <h2 style="font-size:20px;margin:28px 0 8px">Navn på hjemmet</h2>
-  <form data-form="hjem" class="bar"><input name="hjem" value="${esc(D.meta.oppsett?.hjem || "")}" style="max-width:260px"><button class="btn">Lagre</button></form>
+  <h2 style="font-size:20px;margin:28px 0 8px">Navn på anlegget</h2>
+  <form data-form="hjem" class="bar"><input name="hjem" value="${esc(OPP().navn)}" style="max-width:260px"><button class="btn">Lagre</button></form>
   <h2 style="font-size:20px;margin:28px 0 8px">Kapasitet i detalj</h2>${kapasitetDetaljer()}`;
 }
 
@@ -648,8 +682,8 @@ const ryddAndre = a => String(a || "").replace(/DIM-kurve:\s*[^.;]+[.;]?\s*/gi, 
 /* Modulen: utganger med samme serienummer hører til samme pille. Inngangene ligger på første utgang. */
 function modul(id){
   const e = D.enheter[id]; if(!e) return [id];
-  if(!e.sn) return [id];
-  return Object.entries(D.enheter).filter(([, o]) => o.sn === e.sn && isUtgang(o)).sort((a, b) => String(a[1].utgang || "").localeCompare(String(b[1].utgang || ""), "no") || String(a[1].navn).localeCompare(b[1].navn, "no")).map(([i]) => i);
+  const n = modulNokkel(id, e); if(n.startsWith("id:")) return [id];
+  return Object.entries(D.enheter).filter(([oid, o]) => modulNokkel(oid, o) === n && isUtgang(o)).sort((a, b) => String(a[1].utgang || "").localeCompare(String(b[1].utgang || ""), "no") || String(a[1].navn).localeCompare(b[1].navn, "no")).map(([i]) => i);
 }
 const modulNavn = ids => ids.map(i => eNavn(i)).join(" / ");
 function inngangK(ids, n){
@@ -767,11 +801,11 @@ function modulHode(e, p){
 const vrad = (k, v) => `<div class="vr"><span>${esc(k)}</span><b>${esc(v || "–")}</b></div>`;
 function utgVisning(id, p){
   const e = D.enheter[id], v = utgInnst(e);
-  let h = vrad("Navn", e.navn) + vrad("Rom", romAv(e));
+  let h = vrad("Navn", e.navn) + vrad("Rom", romAv(e)) + (e.plassering ? vrad("Monteringssted", e.plassering) : "");
   if(p.type === "rele") h += vrad("Last", v.last) + vrad("Tid for relévern", v.relevern) + (v.last === "Annet" ? vrad("Timer", v.timer || "Av") : "") + vrad("Etter strømbrudd", v.strombrudd);
   if(p.type === "dimmer") h += vrad("Lyskilde", v.lyskilde);
   if(p.type === "dali") h += vrad("Lyskilde", v.lyskilde) + vrad("Laveste dimmenivå", v.dimMin ? v.dimMin + " %" : "") + vrad("Høyeste dimmenivå", v.dimMax ? v.dimMax + " %" : "") + vrad("Kompatibilitetsmodus", v.kompat) + vrad("Myk aktivering/deaktivering", v.myk) + vrad("Etter strømbrudd", v.strombrudd);
-  if(p.type === "dimmer" || p.type === "led") h += vrad("Laveste dimmenivå", v.dimMin ? v.dimMin + " %" : "") + vrad("Høyeste dimmenivå", v.dimMax ? v.dimMax + " %" : "") + vrad("DIM-kurve", v.dimKurve) + vrad("Myk aktivering/deaktivering", v.myk) + (p.relemodus ? vrad("Relémodus", v.relemodus) : "") + vrad("Etter strømbrudd", v.strombrudd);
+  if(p.type === "dimmer" || p.type === "led") h += vrad("Laveste dimmenivå", v.dimMin ? v.dimMin + " %" : "") + vrad("Høyeste dimmenivå", v.dimMax ? v.dimMax + " %" : "") + vrad("DIM-kurve", v.dimKurve) + vrad("Myk aktivering/deaktivering", v.myk) + (p.relemodus ? vrad("Relémodus", v.relemodus) : "") + vrad("Etter strømbrudd", v.strombrudd) + (e.fargetemp ? vrad("Fargetemperatur", e.fargetemp) : "");
   const rest = ryddAndre(e.andre);
   return `<div class="vkort">${h}</div>${rest ? `<p class="note">${esc(rest)}</p>` : ""}${e.merknad ? `<p class="note">Merknad: ${esc(e.merknad)}</p>` : ""}
    <div class="acts"><button class="btn pri" data-act="endreUtg" data-id="${esc(id)}">Endre utgang</button></div>`;
@@ -862,20 +896,253 @@ async function wizLagre(){
   W = null; modulFane[ids[0]] = "u:" + ids[0]; vis(() => dModul(ids[0])); toast(p.kanaler > 1 ? "Pillen er lagt til med to utganger" : "Pillen er lagt til");
 }
 
+/* ---------- Import fra Plejd (anleggsfil hentet med hent-plejd.ps1) ----------
+   Leser rom, enheter, innstillinger, innganger, scenarier og tidsfunksjoner.
+   Hvilke innganger som styrer hvilke utganger finnes ved at hver utgang lytter på adressene til inngangene. */
+const PL_FARGER = {Green: "Grønn", Red: "Rød", Purple: "Lilla", Blue: "Blå", Yellow: "Gul", Orange: "Oransje", Pink: "Rosa", White: "Hvit"};
+const PL_STROM = {UseLast: "Forrige status", Off: "Av", On: "På"};
+const plNorm = s => String(s || "").toLowerCase().replace(/[^a-zæøå0-9]/g, "");
+const plTall = n => String(n).replace(".", ",");
+const plSek = n => (n === null || n === undefined || n < 0) ? "" : plTall(n) + " s";
+function plMin(ms){ const m = Math.round(ms / 60000); return m >= 60 && m % 60 === 0 ? (m / 60) + (m === 60 ? " time" : " timer") : m + " min"; }
+function plLikhet(a, b){ a = plNorm(a); b = plNorm(b); if(!a || !b) return 0; if(a === b) return 1; const bi = s => { const r = []; for(let i = 0; i < s.length - 1; i++) r.push(s.slice(i, i + 2)); return r; }; const A = bi(a), B = bi(b); let t = 0; const bb = [...B]; for(const x of A){ const i = bb.indexOf(x); if(i >= 0){ t++; bb.splice(i, 1); } } return 2 * t / (A.length + B.length || 1); }
+function plFjernHemmelig(o){ if(Array.isArray(o)) o.forEach(plFjernHemmelig); else if(o && typeof o === "object") for(const k of Object.keys(o)){ if(/crypto|meshkey|sessiontoken|password/i.test(k)) delete o[k]; else plFjernHemmelig(o[k]); } }
+
+function plTolk(s){
+  if(!s || !Array.isArray(s.plejdDevices) || !Array.isArray(s.devices)) throw new Error("Filen ser ikke ut som et Plejd-anlegg");
+  plFjernHemmelig(s);
+  const rom = Object.fromEntries((s.rooms || []).map(r => [r.roomId, r.title]));
+  const romAdr = new Set(Object.values(s.roomAddress || {}));
+  const pd = Object.fromEntries(s.plejdDevices.map(p => [p.deviceId, p]));
+  const modellAv = did => { const p = pd[did]; let m = ((p?.firmware?.notes) || "").split(/\s+/)[0] || "?"; if(m === "CCL-01" && /S$/i.test(p.variant || "")) m = "CCL-01-S"; return m; };
+  const devById = Object.fromEntries(s.devices.map(x => [x.objectId, x]));
+  const devsAv = did => s.devices.filter(x => x.deviceId === did);
+  const os = s.outputSettings || [];
+  const timere = (s.stateTimers?.SafetyTimer || []).filter(t => t.activated && t.ioType === "output");
+  /* utganger, med følgere (grupper av armaturer) samlet på lederen */
+  const utg = [];
+  for(const o of os){
+    const dev = devById[o.deviceParseId] || devsAv(o.deviceId)[o.output] || devsAv(o.deviceId)[0]; if(!dev) continue;
+    utg.push({key: o.deviceId + ":" + o.output, did: o.deviceId, out: o.output, o, dev, modell: modellAv(o.deviceId), folger: !!pd[o.deviceId]?.isFellowshipFollower});
+  }
+  const leder = {};
+  for(const u of utg.filter(u => u.folger)){ const l = utg.find(x => !x.folger && x.modell === u.modell && plNorm(x.dev.title) === plNorm(u.dev.title)); leder[u.key] = l ? l.key : u.key; }
+  const lederAv = k => leder[k] || k;
+  const antall = {}; for(const u of utg) antall[lederAv(u.key)] = (antall[lederAv(u.key)] || 0) + 1;
+  const enheter = {};
+  for(const u of utg.filter(u => !leder[u.key] || leder[u.key] === u.key)){
+    const {o, dev, did, out} = u, p = pd[did], lt = o.predefinedLoad?.loadType || "", n = antall[u.key] || 1;
+    const kanaler = os.filter(x => x.deviceId === did).length;
+    const rele = o.dimCurve === "RelayNormal" || /relay|^rel|^spr/i.test(lt);
+    const termostat = dev.outputType === "THERMOSTAT" || /^TRM/.test(u.modell);
+    const e = {kategori: termostat ? "termostat" : "utgang", rom: rom[dev.roomId] || "Uten rom", navn: dev.title || "Uten navn", modell: n > 1 ? `${u.modell} × ${n} (gruppe)` : u.modell, plejdId: u.key,
+      utgang: kanaler > 1 ? "utg. " + (out + 1) : "", plassering: (p?.installationLocation || "").trim()};
+    if(!termostat){
+      const sb = PL_STROM[o.bootState]; if(sb) e.strombrudd = sb;
+      if(rele){
+        e.last = /light/i.test(lt) ? "Belysning" : /other/i.test(lt) ? "Annet" : (dev.outputType === "LIGHT" ? "Belysning" : "Annet");
+        e.lyskilde = e.last + (/^spr/i.test(lt) ? " (stikk)" : " (relé)");
+        if(o.minimumRelayOffTime !== null && o.minimumRelayOffTime !== undefined && o.minimumRelayOffTime >= 0) e.relevern = plSek(o.minimumRelayOffTime);
+        const t = timere.find(t => t.deviceId === did && t.io === out); e.timer = t ? plMin(t.timeout) : "";
+      } else if(o.dimMin !== undefined && o.dimMin >= 0){
+        e.dimMin = plTall(o.dimMin); e.dimMax = plTall(o.dimMax ?? 100); e.dimme = `${e.dimMin}–${e.dimMax} %`;
+        if(o.outputSpeed >= 0) e.myk = plSek(o.outputSpeed);
+        if(/trail|traling/i.test(lt)) e.lyskildeType = "LED-bakkant"; else if(/leading/i.test(lt)) e.lyskildeType = "LED-forkant"; else if(/halogen/i.test(lt)) e.lyskildeType = "Halogen/glødelampe"; else if(/dali/i.test(lt)) e.lyskildeType = "Standard";
+        if(e.lyskildeType) e.lyskilde = e.lyskildeType + (/dali/i.test(lt) ? " (DALI)" : "");
+        if(o.relayConfig === "TwoPole") e.relemodus = "2-polet"; else if(o.relayConfig === "OnePole") e.relemodus = "1-polet";
+        if(o.colorTemperature?.minTemperature) e.fargetemp = `${o.colorTemperature.minTemperature}–${o.colorTemperature.maxTemperature} K`;
+      }
+    }
+    enheter[u.key] = e;
+  }
+  const releKey = new Set(utg.filter(u => u.o.dimCurve === "RelayNormal" || /relay|^rel|^spr/i.test(u.o.predefinedLoad?.loadType || "")).map(u => u.key));
+  /* trådløse knapper og sensorer */
+  for(const p of s.plejdDevices){
+    const m = modellAv(p.deviceId); if(!/^(WPH|WRT|WMS|WIN|RTR)/.test(m)) continue;
+    const dev = devsAv(p.deviceId)[0];
+    enheter[p.deviceId] = {kategori: /^WMS/.test(m) ? "sensor" : "bryter", rom: rom[dev?.roomId] || "Uten rom", navn: (p.installationLocation || dev?.title || m).trim(), modell: m, plejdId: p.deviceId, utgang: ""};
+  }
+  /* adresse → utganger som lytter på den */
+  const lytter = {};
+  for(const [did, g] of Object.entries(s.outputGroups || {})) for(const [o, adr] of Object.entries(g)) for(const a of adr){ if(a === 255 || romAdr.has(a)) continue; const k = lederAv(did + ":" + o); if(!enheter[k]) continue; (lytter[a] = lytter[a] || []); if(!lytter[a].includes(k)) lytter[a].push(k); }
+  const maal = (did, i) => { const a = s.inputAddress?.[did]?.[String(i)]; return a === undefined || a === 255 ? [] : (lytter[a] || []); };
+  const koblinger = [];
+  const k = (fraKey, knapp, trykk, type, mal, ekstra = {}) => koblinger.push({fraKey, knapp, trykk, type, mal, hast: "", merknad: "", ...ekstra});
+  const inn = {}; for(const x of s.inputSettings || []) (inn[x.deviceId] = inn[x.deviceId] || []).push(x);
+  for(const [did, liste] of Object.entries(inn)){
+    const m = modellAv(did); liste.sort((a, b) => a.input - b.input);
+    const hast = x => x.dimSpeed > 0 ? plSek(x.dimSpeed) : "";
+    if(/^WPH/.test(m)){
+      const ferdig = {}, start = koblinger.length;
+      for(const x of liste){
+        const side = x.input % 2 === 0 ? "Venstre" : "Høyre", ret = x.input < 2 ? "opp" : "ned";
+        if(x.buttonType === "Scene"){ if(x.singleClick) k(did, side, ret === "opp" ? "Opp" : "Ned", "scenario", [x.singleClick]); }
+        else { const t = maal(did, x.input); if(t.length && !ferdig[side]){ ferdig[side] = 1; k(did, side, "Opp/ned", "enhet", t, {hast: hast(x)}); } }
+        if(x.doubleClick) k(did, side, "2× " + ret, "scenario", [x.doubleClick]);
+      }
+      const egne = koblinger.slice(start);
+      if(egne.length && !egne.some(x => x.knapp === "Høyre") && !liste.some(x => x.doubleSidedDirectionButton)) egne.forEach(x => x.knapp = "Knapp");
+      continue;
+    }
+    if(/^WRT/.test(m)){ for(const x of liste){ const t = maal(did, x.input); if(t.length) k(did, "Dreieknapp", "Klikk og drei", "enhet", t, {hast: hast(x)}); if(x.doubleClick) k(did, "Dreieknapp", "2×", "scenario", [x.doubleClick]); } continue; }
+    if(/^WMS/.test(m)){ for(const x of liste){ const t = maal(did, x.input); if(t.length) k(did, "Sensor", "Bevegelse", "enhet", t); } continue; }
+    if(/^WIN/.test(m)){ for(const x of liste){ const t = maal(did, x.input); if(t.length) k(did, "Inngang " + (x.input + 1), "Trykk", "enhet", t, {hast: hast(x), funksjon: "styr", knappinnst: "Fjærbelastet"}); if(x.doubleClick) k(did, "Inngang " + (x.input + 1), "2×", "scenario", [x.doubleClick]); } continue; }
+    const fra = lederAv(did + ":0"); if(!enheter[fra]) continue;
+    for(const x of liste){
+      const bt = x.buttonType, t = maal(did, x.input);
+      if(/^TRM/.test(m)){
+        const knapp = bt === "ThermostatButton" ? "Skjermknapp" : "Inngang";
+        if(bt === "ThermostatButton") k(fra, knapp, "Trykk", "meny", []); else if(t.length) k(fra, knapp, "Trykk", "enhet", t);
+        if(x.doubleClick) k(fra, knapp, "2×", "scenario", [x.doubleClick]); continue;
+      }
+      const knapp = bt === "RotateMesh" ? "Vri-inngang" : bt === "CCLMotionSensor" ? "Sensor" : bt === "ClickButton" ? "Knapp" : "Inngang " + (x.input + 1);
+      if(bt === "Scene"){ if(x.singleClick) k(fra, knapp, "Trykk", "scenario", [x.singleClick], {funksjon: "scenario"}); }
+      else if(bt === "MotionSensor" || bt === "CCLMotionSensor" || bt === "WirelessMotionSensor"){ if(t.length) k(fra, knapp, "Bevegelse", "enhet", t, {funksjon: "bevegelse"}); }
+      else if(bt === "RotateMesh"){ if(t.length) k(fra, knapp, "Klikk og drei", "enhet", t, {hast: hast(x)}); }
+      else if(bt === "WatchDog"){ if(t.length) k(fra, knapp, "Bryter på/av", "enhet", t, {funksjon: "styr", knappinnst: "Strømbryter på/av"}); }
+      else if(bt === "PushButton" || bt === "ClickButton"){ if(/^CCL/.test(m)) continue; if(t.length) k(fra, knapp, "Trykk", "enhet", t, {hast: hast(x), funksjon: "styr", knappinnst: "Fjærbelastet"}); }
+      if(x.doubleClick) k(fra, knapp, "2×", "scenario", [x.doubleClick]);
+    }
+  }
+  /* scenarier og tidsfunksjoner */
+  const steg = {}; for(const x of s.sceneSteps || []) (steg[x.sceneId] = steg[x.sceneId] || []).push(x);
+  const nivaa = x => { const key = lederAv(x.deviceId + ":" + (x.output || 0)); if(!enheter[key]) return null;
+    if(x.state === "Off") return [key, "Av"]; if(releKey.has(key)) return [key, "På"];
+    const pct = Math.max(0, Math.round((x.value || 0) / 255 * 100)); return [key, (pct === 0 ? "Min" : `${pct} %`) + (x.colorTemperature ? ` · ${x.colorTemperature} K` : "")]; };
+  const innhold = sid => { const r = {}; for(const x of steg[sid] || []){ const v = nivaa(x); if(v && !(v[0] in r)) r[v[0]] = v[1]; } return r; };
+  const scenarier = [], hendelseScener = {};
+  for(const sc of s.scenes || []){
+    let st = {}; try{ st = JSON.parse(sc.settings || "{}"); }catch(e){}
+    if(/EventScene/.test(st.SceneType || "")){ hendelseScener[sc.sceneId] = sc; continue; }
+    scenarier.push({plejdId: sc.sceneId, navn: sc.title, farge: PL_FARGER[st.SceneColor] || "Blå", skjult: !!sc.hiddenFromSceneList, rekkefolge: s.sceneIndex?.[sc.sceneId] ?? 99, innhold: innhold(sc.sceneId)});
+  }
+  scenarier.sort((a, b) => a.rekkefolge - b.rekkefolge); scenarier.forEach((x, i) => x.rekkefolge = i);
+  const dager = d => !d || d.length === 7 ? "Hver dag" : d.map(i => ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"][i] || i).join(", ");
+  const forskyv = (min, ev) => !min ? "Ved " + ev : min > 0 ? `${min} min etter ${ev}` : `${-min} min før ${ev}`;
+  const automatikk = [];
+  const nivTekst = inh => { const v = [...new Set(Object.values(inh))]; return v.length === 1 ? (v[0] === "På" ? "Alle på" : v[0] === "Av" ? "" : v[0]) : v.join(" / "); };
+  for(const e of s.timeEvents || []){
+    const sc = hendelseScener[e.sceneId], inh = innhold(e.sceneId), start = e.start?.time ?? e.startTime, slutt = e.end?.time ?? e.endTime;
+    automatikk.push({plejdId: e.timeEventId, type: "Tidsfunksjon", navn: sc?.title || "Tidsfunksjon", status: e.activated ? "Aktiv" : "Inaktiv", enheterKeys: Object.keys(inh), paa: start ? "Kl. " + start : "Slår ikke på", niva: start ? nivTekst(inh) : "", av: slutt ? "Kl. " + slutt : "Slår ikke av", naar: dager(e.scheduledDays), merknad: ""});
+  }
+  for(const e of s.astroEvents || []){
+    const sc = hendelseScener[e.sceneId], inh = innhold(e.sceneId);
+    automatikk.push({plejdId: e.astroEventId, type: "Tidsfunksjon", navn: sc?.title || "Soltid", status: e.activated ? "Aktiv" : "Inaktiv", enheterKeys: Object.keys(inh), paa: forskyv(e.sunsetOffset, "solnedgang"), niva: nivTekst(inh) || "Alle på", av: forskyv(e.sunriseOffset, "soloppgang"), naar: "Hver dag", merknad: e.pauseStart && e.pauseStart !== e.pauseEnd ? `Nattpause ${e.pauseStart}–${e.pauseEnd}` : "Nattmodus av"});
+  }
+  return {tittel: s.site?.title || "", siteId: s.site?.siteId || "", rom: (s.rooms || []).map(r => r.title), enheter, koblinger, scenarier, automatikk};
+}
+
+/* Finn hvilken enhet i appen hver Plejd-enhet tilsvarer */
+function plPlan(T){
+  const ledige = new Set(Object.keys(D.enheter)), idAv = {}, status = {};
+  const ta = (key, id, hvordan) => { idAv[key] = id; ledige.delete(id); status[key] = hvordan; };
+  const kandidater = (f) => [...ledige].filter(id => f(D.enheter[id]));
+  const base = m => modellKode(String(m || "").replace(/\s*[×x]\s*\d+.*$/, ""));
+  for(const [key, e] of Object.entries(T.enheter)){ const c = kandidater(x => x.plejdId === key); if(c.length === 1) ta(key, c[0], "plejdId"); }
+  for(const [key, e] of Object.entries(T.enheter)){ if(idAv[key]) continue; let c = kandidater(x => plNorm(x.navn) === plNorm(e.navn) && romAv(x) === e.rom); if(c.length > 1) c = c.filter(id => base(D.enheter[id].modell).startsWith(base(e.modell).slice(0, 6))); if(c.length === 1) ta(key, c[0], "navn"); }
+  for(const [key, e] of Object.entries(T.enheter)){ if(idAv[key]) continue; const c = kandidater(x => plNorm(x.navn) === plNorm(e.navn) && base(x.modell).startsWith(base(e.modell).slice(0, 6))); if(c.length === 1) ta(key, c[0], "navn"); }
+  for(const [key, e] of Object.entries(T.enheter)){ if(idAv[key]) continue; const c = kandidater(x => base(x.modell).startsWith(base(e.modell).slice(0, 6)) && romAv(x) === e.rom).map(id => [id, plLikhet(D.enheter[id].navn, e.navn)]).filter(([, l]) => l >= 0.6).sort((a, b) => b[1] - a[1]); if(c.length) ta(key, c[0][0], "lignende navn"); }
+  const pre = aktiv === "hoved" ? "" : aktiv.slice(-6) + "-";
+  const nyId = key => "p-" + pre + key.toLowerCase().replace(/[^a-z0-9]/g, "-");
+  for(const key of Object.keys(T.enheter)) if(!idAv[key]){ idAv[key] = nyId(key); status[key] = "ny"; }
+  const sAv = {}, sLedige = new Set(Object.keys(D.scenarier));
+  for(const sc of T.scenarier){ const c = [...sLedige].filter(id => D.scenarier[id].plejdId === sc.plejdId || plNorm(D.scenarier[id].navn) === plNorm(sc.navn)); if(c.length){ sAv[sc.plejdId] = c[0]; sLedige.delete(c[0]); } else sAv[sc.plejdId] = "s-p-" + pre + sc.plejdId.slice(0, 13); }
+  const aAv = {}, aLedige = new Set(Object.keys(D.automatikk));
+  for(const a of T.automatikk){ const c = [...aLedige].filter(id => D.automatikk[id].plejdId === a.plejdId || plNorm(D.automatikk[id].navn) === plNorm(a.navn)); if(c.length){ aAv[a.plejdId] = c[0]; aLedige.delete(c[0]); } else aAv[a.plejdId] = "a-p-" + pre + a.plejdId.slice(0, 13); }
+  const importerteIds = new Set(Object.values(idAv));
+  return {T, idAv, status, sAv, aAv, ukjente: [...ledige], gamleScener: [...sLedige], gamleTid: [...aLedige].filter(id => /tid/i.test(D.automatikk[id].type || "")),
+    gamleKoblinger: Object.keys(D.koblinger).filter(id => importerteIds.has(D.koblinger[id].fra))};
+}
+
+let PL = null; const PLKO = [];
+/* Hvilket anlegg en Plejd-fil hører til: samme Plejd-ID, ellers samme navn, ellers et nytt */
+function plMaal(T){
+  const l = anleggListe();
+  let m = l.find(([, o]) => T.siteId && o.plejdSiteId === T.siteId) || l.find(([, o]) => !o.plejdSiteId && plNorm(o.navn) === plNorm(T.tittel));
+  if(!m && l.length === 1 && !l[0][1].plejdSiteId && !Object.values(RAW.enheter).length) m = l[0];
+  return m ? [m[0], false] : ["anl-" + (T.siteId || Date.now().toString(36)).replace(/[^a-z0-9]/gi, "").slice(0, 10).toLowerCase(), true];
+}
+function plNeste(){
+  const T = PLKO.shift(); if(!T) return;
+  const forrige = aktiv, [mal, ny] = plMaal(T);
+  byttAnlegg(mal); PL = {...plPlan(T), forrige, ny, rest: PLKO.length}; vis(() => fPlejdImport()); aapen = null;
+}
+const plListe = a => `<div class="vkort">${a.map(x => `<div class="vr" style="display:block">${x}</div>`).join("")}</div>`;
+function fPlejdImport(){
+  const {T, status, ukjente, gamleScener, gamleTid, gamleKoblinger, sAv} = PL;
+  const keys = Object.keys(T.enheter), nye = keys.filter(k => status[k] === "ny"), oppd = keys.length - nye.length;
+  const lign = keys.filter(k => status[k] === "lignende navn");
+  const nyeSc = T.scenarier.filter(s => !D.scenarier[sAv[s.plejdId]]);
+  return `<h2>Importer fra Plejd</h2><p class="note">${esc(T.tittel)} · ${T.rom.length} rom · ${PL.ny ? "<b>blir et nytt anlegg</b>" : "oppdaterer anlegget «" + esc(OPP().navn) + "»"}${PL.rest ? ` · ${PL.rest} fil(er) til etter denne` : ""}</p>
+   <div class="vkort">${vrad("Enheter som oppdateres", oppd)}${vrad("Nye enheter", nye.length)}${vrad("Koblinger fra Plejd", T.koblinger.length)}${vrad("Scenarier", `${T.scenarier.length} (${nyeSc.length} nye)`)}${vrad("Tidsfunksjoner", T.automatikk.length)}</div>
+   ${nye.length ? `<h3>Nye enheter</h3>${plListe(nye.map(k => `${esc(T.enheter[k].navn)} <span class="note">${esc(T.enheter[k].rom)} · ${esc(T.enheter[k].modell)}</span>`))}` : ""}
+   ${lign.length ? `<h3>Koblet på lignende navn</h3>${plListe(lign.map(k => `${esc(T.enheter[k].navn)} <span class="note">= ${esc(D.enheter[PL.idAv[k]]?.navn)}</span>`))}` : ""}
+   ${nyeSc.length ? `<h3>Nye scenarier</h3>${plListe(nyeSc.map(s => esc(s.navn)))}` : ""}
+   <form data-form="plejd">
+   <label class="vk" style="margin-top:14px"><input type="checkbox" name="erstatt" checked><span><b>Erstatt koblinger, scenarier og tidsfunksjoner</b><small>${gamleKoblinger.length} koblinger, ${gamleScener.length} scenarier og ${gamleTid.length} tidsfunksjoner i appen byttes ut med det som står i Plejd. Bevegelsessensor-oppsett beholdes.</small></span></label>
+   ${ukjente.length ? `<h3>I appen, men ikke i Plejd (${ukjente.length})</h3>${plListe(ukjente.map(id => `${esc(D.enheter[id].navn)} <span class="note">${esc(romAv(D.enheter[id]))} · ${esc(D.enheter[id].modell)}</span>`))}
+   <label class="vk"><input type="checkbox" name="fjernUkjente"><span><b>Fjern disse fra appen</b><small>Ellers blir de liggende som de er.</small></span></label>` : ""}
+   <p class="note">Serienumre, merknader, historikk og bilder du har lagt inn i appen, beholdes. Plejd-filen har ikke serienumre.</p>
+   <div class="acts"><button class="btn pri">Importer</button><button type="button" class="btn" data-act="plAvbryt">${PL.rest ? "Hopp over" : "Avbryt"}</button></div></form>`;
+}
+async function plUtfor(erstatt, fjernUkjente){
+  const {T, idAv, sAv, aAv, ukjente, gamleScener, gamleTid, gamleKoblinger} = PL;
+  const map = k => idAv[k], mapS = s => sAv[s] || null;
+  let n = 0; const tot = Object.keys(T.enheter).length + T.koblinger.length + T.scenarier.length + T.automatikk.length + (erstatt ? gamleKoblinger.length + gamleScener.length + gamleTid.length : 0);
+  const fram = () => { n++; if(n % 10 === 0) toast(`Importerer … ${Math.round(n / tot * 100)} %`); };
+  for(const [key, e] of Object.entries(T.enheter)){
+    const id = map(key), gml = D.enheter[id] || {}, ny = {...gml, ...e};
+    for(const f of ["sn", "merknad", "historikk", "andre", "dimKurve", "kompat"]) if(gml[f] !== undefined && gml[f] !== "") ny[f] = gml[f];
+    if(e.kategori === "termostat") for(const f of ["andre", "lyskilde", "dimme", "myk", "strombrudd", "timer"]) ny[f] = gml[f] ?? "";
+    await settDok("enheter", id, ny); fram();
+  }
+  const gmlBryter = {}; for(const id of gamleKoblinger){ const g = D.koblinger[id]; if(/^Bryter/.test(g.trykk || "")) gmlBryter[g.fra + "|" + g.knapp + "|" + [...(g.mal || [])].sort().join(",")] = g; }
+  if(erstatt){ for(const id of gamleKoblinger){ await slettDok("koblinger", id); fram(); } }
+  let i = 0;
+  for(const k of T.koblinger){
+    const fra = map(k.fraKey), mal = k.type === "scenario" ? k.mal.map(mapS).filter(Boolean) : k.mal.map(map).filter(Boolean);
+    if(!fra || (k.type !== "meny" && !mal.length)) continue;
+    const {fraKey, ...rest} = k;
+    const g = k.trykk === "Trykk" && gmlBryter[fra + "|" + k.knapp + "|" + [...mal].sort().join(",")];
+    if(g){ rest.trykk = g.trykk; rest.knappinnst = g.knappinnst || (g.trykk === "Bryter på/av" ? "Strømbryter på/av" : "Strømbryter standard"); rest.hast = ""; }
+    await settDok("koblinger", (aktiv === "hoved" ? "pk-" : "pk-" + aktiv.slice(-8) + "-") + String(++i).padStart(3, "0"), {...rest, fra, mal}); fram();
+  }
+  for(const sc of T.scenarier){
+    const id = sAv[sc.plejdId], gml = D.scenarier[id] || {};
+    const innh = Object.fromEntries(Object.entries(sc.innhold).map(([k, v]) => [map(k), v]).filter(([k]) => k));
+    await settDok("scenarier", id, {utlosesAv: gml.utlosesAv || "", merknad: gml.merknad || "", plejdId: sc.plejdId, navn: sc.navn, farge: sc.farge, skjult: sc.skjult, rekkefolge: sc.rekkefolge, innhold: innh}); fram();
+  }
+  if(erstatt) for(const id of gamleScener){ await slettDok("scenarier", id); fram(); }
+  for(const a of T.automatikk){
+    const id = aAv[a.plejdId], gml = D.automatikk[id] || {}, {enheterKeys, ...rest} = a;
+    await settDok("automatikk", id, {...rest, enheter: enheterKeys.map(map).filter(Boolean), merknad: gml.merknad && !/antatt/i.test(gml.merknad) ? gml.merknad : a.merknad}); fram();
+  }
+  if(erstatt) for(const id of gamleTid){ await slettDok("automatikk", id); fram(); }
+  if(fjernUkjente) for(const id of ukjente) await slettDok("enheter", id);
+  await settOpp({navn: PL.ny ? T.tittel : OPP().navn, plejdSiteId: T.siteId, plejdRom: T.rom, plejdImportert: new Date().toLocaleString("nb-NO", {dateStyle: "short", timeStyle: "short"})});
+}
+
 /* ---------- lagring av skjemaer ---------- */
 const fv = (f, n) => (f.elements[n]?.value || "").trim();
 const plukk = f => [...f.querySelectorAll(`.pick input[type=checkbox]:checked`)].map(c => c.value);
 async function lagreSkjema(f){
   const id0 = f.dataset.id, t = f.dataset.form;
   try{
-    if(t === "maks"){ await settDok("meta", "oppsett", {...(D.meta.oppsett || {}), maksObjekter: Number(fv(f, "maks")) || 240}); toast("Lagret"); return; }
-    if(t === "hjem"){ await settDok("meta", "oppsett", {...(D.meta.oppsett || {}), hjem: fv(f, "hjem")}); toast("Lagret"); return; }
+    if(t === "maks"){ await settOpp({maksObjekter: Number(fv(f, "maks")) || 240}); toast("Lagret"); return; }
+    if(t === "hjem"){ await settOpp({navn: fv(f, "hjem")}); toast("Lagret"); return; }
+    if(t === "nyttAnlegg"){ const navn = fv(f, "navn"); if(!navn) return; const id = newId("anl"); await settDok("anlegg", id, {navn}); byttAnlegg(id); lukk(); toast("Anlegget er opprettet"); return; }
     if(t === "m"){
       const kode = modellKode(fv(f, "kode")); if(!kode){ toast("Skriv inn modellkode"); return; }
       const old = D.modeller[id0 || kode] || {};
       const d = {...old, navn: fv(f, "navn"), merknad: fv(f, "merknad"), objekter: fv(f, "objekter"), innganger: fv(f, "innganger")}; for(const [n] of DOKS) d[n] = fv(f, n);
       await settDok("modeller", kode, d); if(id0 && id0 !== kode && D.modeller[id0]) await slettDok("modeller", id0);
       vis(() => dModell(kode)); toast("Lagret"); return;
+    }
+    if(t === "plejd"){
+      const b = f.querySelector("button.pri"); b.disabled = true; b.textContent = "Importerer …";
+      try{ await plUtfor(!!f.elements.erstatt?.checked, !!f.elements.fjernUkjente?.checked); const navn = OPP().navn; PL = null; lukk(); toast(`${navn} er importert`); plNeste(); }
+      catch(e){ b.disabled = false; b.textContent = "Importer"; toast("Importen stoppet: " + (e.message || e)); }
+      return;
     }
     if(t === "wiz"){
       wizLes(f); if(!W.modell){ toast("Velg en modell"); return; }
@@ -947,12 +1214,12 @@ function bygg(){
   add("Automatikk", Object.entries(D.automatikk).map(([id, a]) => ({ID: id, Type: a.type, Navn: a.navn, Status: a.status, "Enheter (ID-er)": (a.enheter || []).join(", "), Enheter: (a.enheter || []).map(eNavn).join(", "), "Slår på": a.paa, "Nivå": a.niva, "Slår av": a.av, "Når": a.naar, Merknad: a.merknad})));
   add("Modeller", Object.entries(D.modeller).sort().map(([k, d]) => ({Modell: k, Beskrivelse: d.navn, Produktside: d.produktside, Datablad: d.datablad, Bruksanvisning: d.bruksanvisning, "Samsvarserklæring": d.samsvar, "Objekter per enhet": d.objekter, Merknad: d.merknad})));
   add("Kapasitet", (() => { const k = kapasitet(); return [...Object.entries(k.rader).map(([m, r]) => ({Modell: m, "Fysiske enheter": r.fysiske, "Styrte enheter": r.styrte, Objekter: r.objekter, Regel: r.regel})), {Modell: "Rom", Objekter: k.rom, Regel: "1 per rom"}, {Modell: "Sum", "Fysiske enheter": Object.values(k.rader).reduce((t, r) => t + r.fysiske, 0), "Styrte enheter": Object.values(k.rader).reduce((t, r) => t + r.styrte, 0), Objekter: k.sum + "/" + k.maks, Regel: ""}]; })());
-  add("Om", [{Info: "Arkene Enheter, Koblinger, Scenarier, Scenarioinnhold, Automatikk og Modeller leses inn igjen av appen (bruk ID-kolonnene). Oppslag og Scenario-matrise er bare for lesing. Hjem: " + (D.meta.oppsett?.hjem || "")}]);
+  add("Om", [{Info: "Arkene Enheter, Koblinger, Scenarier, Scenarioinnhold, Automatikk og Modeller leses inn igjen av appen (bruk ID-kolonnene). Oppslag og Scenario-matrise er bare for lesing. Anlegg: " + (OPP().navn || "")}]);
   return XLSX.write(wb, {type: "array", bookType: "xlsx"});
 }
 async function eksport(){
   if(!window.XLSX){ toast("Excel-biblioteket er ikke lastet"); return; }
-  const data = bygg(), navn = `Plejd-oversikt ${new Date().toLocaleDateString("sv-SE")}.xlsx`;
+  const data = bygg(), navn = `Plejd-oversikt ${OPP().navn.replace(/[^\p{L}\p{N} ._-]/gu, "")} ${new Date().toLocaleDateString("sv-SE")}.xlsx`;
   if(downloads){ try{ await downloads.save({filename: navn, data}); toast("Filen er lagret"); }catch(e){ if(e.code !== "declined") toast("Kunne ikke lagre: " + e.code); } return; }
   if(mode === "lokal"){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data])); a.download = navn; a.click(); return; }
   toast("Nedlasting er ikke tilgjengelig her");
@@ -1008,6 +1275,14 @@ document.addEventListener("click", async ev => {
   else if(a === "matrise"){ visMatrise = !visMatrise; planlegg(); }
   else if(a === "eksport") eksport();
   else if(a === "import") $("#fil").click();
+  else if(a === "plejdImport") $("#plejdfil").click();
+  else if(a === "anlegg"){ vis(() => fAnlegg()); aapen = null; }
+  else if(a === "byttAnlegg"){ byttAnlegg(id); lukk(); toast("Viser " + OPP().navn); }
+  else if(a === "plAvbryt"){ if(PL) byttAnlegg(PL.forrige); PL = null; lukk(); plNeste(); }
+  else if(a === "slettAnlegg") bekreft(`Slette anlegget «${OPP().navn}» med alt innhold? Dette kan ikke angres.`, async () => {
+    for(const c of ANL) for(const [did, d] of Object.entries(RAW[c])) if(anleggAv(d) === id) await slettDok(c, did);
+    if(RAW.anlegg[id]) await slettDok("anlegg", id);
+    byttAnlegg(anleggListe()[0][0]); toast("Anlegget er slettet"); });
   else if(a === "kopierS"){ const s0 = D.scenarier[id]; const nid = newId("s"); await settDok("scenarier", nid, {...JSON.parse(JSON.stringify(s0)), navn: s0.navn + " (kopi)", rekkefolge: scenarier().length}); vis(() => dScenario(nid)); }
   else if(a === "slettK") bekreft("Slette denne koblingen?", async () => { await slettDok("koblinger", id); });
   else if(a === "slettA") bekreft("Slette denne automatikken?", async () => { await slettDok("automatikk", id); });
@@ -1029,6 +1304,9 @@ let bildeFor = "";
 $("#bildefil").addEventListener("change", async ev => { const f = ev.target.files[0]; ev.target.value = ""; if(!f || !bildeFor) return;
   try{ const bilde = await lagBilde(f); const kode = bildeFor; await settDok("modeller", kode, {...(D.modeller[kode] || {navn: "", merknad: ""}), bilde}); vis(() => dModell(kode)); toast("Bildet er lagret"); }
   catch(e){ toast("Kunne ikke bruke bildet: " + (e.code || e.message)); } });
+$("#plejdfil").addEventListener("change", async ev => { const filer = [...ev.target.files]; ev.target.value = "";
+  for(const f of filer){ try{ PLKO.push(plTolk(JSON.parse((await f.text()).replace(/^\uFEFF/, "")))); }catch(e){ toast(`Kunne ikke lese ${f.name}: ${e.message}`); } }
+  if(!PL) plNeste(); });
 $("#fil").addEventListener("change", async ev => { const f = ev.target.files[0]; ev.target.value = ""; if(f) try{ await importer(f); }catch(e){ toast("Kunne ikke lese filen: " + e.message); } });
 $("#q").addEventListener("input", ev => { q = ev.target.value.trim().toLowerCase(); planlegg(); });
 document.addEventListener("keydown", ev => { if(ev.key === "Escape") lukk(); });
